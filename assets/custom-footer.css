@@ -1,0 +1,218 @@
+.custom-footer {
+  background-color: #000;
+  color: #fff;
+  padding: 60px 0 0 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.footer-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 80px;
+  align-items: start;
+}
+
+/* Email Signup Section */
+.footer-signup {
+  max-width: 400px;
+}
+
+.signup-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 30px;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.email-form {
+  margin-bottom: 40px;
+}
+
+.email-input-wrapper {
+  position: relative;
+  margin-bottom: 15px;
+}
+
+.email-input {
+  width: 100%;
+  padding: 15px 50px 15px 15px;
+  background-color: transparent;
+  border: 1px solid #333;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.9rem;
+  transition: border-color 0.3s ease;
+}
+
+.email-input::placeholder {
+  color: #888;
+}
+
+.email-input:focus {
+  outline: none;
+  border-color: #666;
+}
+
+.email-submit-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  padding: 8px;
+  transition: color 0.3s ease;
+}
+
+.email-submit-btn:hover {
+  color: #ccc;
+}
+
+.checkbox-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.checkbox-wrapper input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: #fff;
+}
+
+.checkbox-wrapper label {
+  font-size: 0.8rem;
+  color: #ccc;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+/* Social Media Icons */
+.social-icons {
+  display: flex;
+  gap: 15px;
+}
+
+.social-icons a {
+  color: #fff;
+  transition: color 0.3s ease, transform 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.social-icons a:hover {
+  color: #ccc;
+  transform: translateY(-2px);
+}
+
+/* Footer Navigation */
+.footer-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+
+.nav-column h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  color: #fff;
+}
+
+.nav-column ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-column li {
+  margin-bottom: 12px;
+}
+
+.nav-column a {
+  color: #ccc;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color 0.3s ease;
+}
+
+.nav-column a:hover {
+  color: #fff;
+}
+
+/* Footer Bottom */
+.footer-bottom {
+  border-top: 1px solid #333;
+  margin-top: 50px;
+  padding: 20px 0;
+}
+
+.copyright {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #888;
+  margin: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 990px) {
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .footer-nav {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .footer-container {
+    padding: 0 15px;
+  }
+  
+  .custom-footer {
+    padding: 40px 0 0 0;
+  }
+  
+  .footer-nav {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  
+  .signup-title {
+    font-size: 1.3rem;
+  }
+  
+  .social-icons {
+    justify-content: center;
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .email-input {
+    padding: 12px 45px 12px 12px;
+    font-size: 0.85rem;
+  }
+  
+  .checkbox-wrapper label {
+    font-size: 0.75rem;
+  }
+  
+  .nav-column h3 {
+    font-size: 1rem;
+  }
+  
+  .nav-column a {
+    font-size: 0.85rem;
+  }
+}

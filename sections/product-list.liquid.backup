@@ -1,0 +1,1675 @@
+{% liquid{% liquid
+
+  assign max_items = section.settings.max_products  assign max_items = section.settings.max_products
+
+
+
+  if section.settings.collection != blank and shop.products_count != 0  if section.settings.collection != blank and shop.products_count != 0
+
+    assign section_products = section.settings.collection.products    assign section_products = section.settings.collection.products
+
+    assign max_items = section_products.size | at_most: section.settings.max_products    assign max_items = section_products.size | at_most: section.settings.max_products
+
+  endif  endif
+
+
+
+  case section.settings.layout_type  case section.settings.layout_type
+
+    when 'grid'    when 'grid'
+
+      assign classes = 'resource-list--grid'      assign classes = 'resource-list--grid'
+
+      capture styles      capture styles
+
+        echo '--resource-list-column-gap-desktop: ' | append: section.settings.columns_gap | append: 'px;'        echo '--resource-list-column-gap-desktop: ' | append: section.settings.columns_gap | append: 'px;'
+
+        echo '--resource-list-row-gap-desktop: ' | append: section.settings.rows_gap | append: 'px;'        echo '--resource-list-row-gap-desktop: ' | append: section.settings.rows_gap | append: 'px;'
+
+        echo '--resource-list-columns: repeat(' | append: section.settings.columns | append: ', 1fr);'        echo '--resource-list-columns: repeat(' | append: section.settings.columns | append: ', 1fr);'
+
+        echo '--resource-list-columns-mobile: repeat(' | append: section.settings.mobile_columns | append: ', 1fr);'        echo '--resource-list-columns-mobile: repeat(' | append: section.settings.mobile_columns | append: ', 1fr);'
+
+      endcapture      endcapture
+
+    when 'carousel'    when 'carousel'
+
+      assign classes = 'resource-list__carousel'      assign classes = 'resource-list__carousel'
+
+      capture styles      capture styles
+
+        echo '--resource-list-column-gap-desktop: ' | append: section.settings.columns_gap | append: 'px;'        echo '--resource-list-column-gap-desktop: ' | append: section.settings.columns_gap | append: 'px;'
+
+        echo '--column-count: ' | append: section.settings.columns | append: ';'        echo '--column-count: ' | append: section.settings.columns | append: ';'
+
+        echo '--column-count-mobile: ' | append: section.settings.mobile_columns | append: ';'        echo '--column-count-mobile: ' | append: section.settings.mobile_columns | append: ';'
+
+        echo '--mobile-card-size: ' | append: section.settings.mobile_card_size | append: ';'        echo '--mobile-card-size: ' | append: section.settings.mobile_card_size | append: ';'
+
+      endcapture      endcapture
+
+  endcase  endcase
+
+%}%}
+
+
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div><div class="section-background color-{{ section.settings.color_scheme }}"></div>
+
+<div<div
+
+  class="  class="
+
+    section    section
+
+    section--{{ section.settings.section_width }}    section--{{ section.settings.section_width }}
+
+    color-{{ section.settings.color_scheme }}    color-{{ section.settings.color_scheme }}
+
+    section-resource-list    section-resource-list
+
+    spacing-style    spacing-style
+
+    gap-style    gap-style
+
+  "  "
+
+  style="  style="
+
+    --column-count-mobile: {{ section.settings.mobile_columns }};    --column-count-mobile: {{ section.settings.mobile_columns }};
+
+    margin-top: 40px;    margin-top: 40px;
+
+    {% render 'spacing-style', settings: section.settings %}    {% render 'spacing-style', settings: section.settings %}
+
+    {% render 'gap-style', value: section.settings.gap %}    {% render 'gap-style', value: section.settings.gap %}
+
+    {{ styles }}    {{ styles }}
+
+  "  "
+
+>>
+
+  <div class="section-resource-list__header">  <div class="section-resource-list__header">
+
+    <h2 class="new-arrivals-title" style="color: #000000 !important;">Best Sellers</h2>    <h2 class="new-arrivals-title" style="color: #000000 !important;">Best Sellers</h2>
+
+  </div>  </div>
+
+
+
+  {% capture list_items %}  {% capture list_items %}
+
+    {% liquid      {% liquid
+
+      comment        comment
+
+        Filter products to exclude placeholder images          Filter products to exclude placeholder images
+
+      endcomment        endcomment
+
+      assign excluded_ids = section.settings.excluded_product_ids | split: ','        assign excluded_ids = section.settings.excluded_product_ids | split: ','
+
+      assign products_shown = 0        assign products_shown = 0
+
+            
+
+      if section_products.size > 0        if section_products.size > 0
+
+        assign source_products = section_products          assign source_products = section_products
+
+      else        else
+
+        assign source_products = collections.all.products          assign source_products = collections.all.products
+
+      endif        endif
+
+    %}      %}
+
+        
+
+    {% for product in source_products %}      {% for product in source_products %}
+
+      {% if products_shown >= max_items %}        {% if products_shown >= max_items %}
+
+        {% break %}          {% break %}
+
+      {% endif %}        {% endif %}
+
+            
+
+      {% assign skip_product = false %}        {% assign skip_product = false %}
+
+      {% for excluded_id in excluded_ids %}        {% for excluded_id in excluded_ids %}
+
+        {% assign clean_id = excluded_id | strip %}          {% assign clean_id = excluded_id | strip %}
+
+        {% if clean_id != blank and product.id == clean_id %}          {% if clean_id != blank and product.id == clean_id %}
+
+          {% assign skip_product = true %}            {% assign skip_product = true %}
+
+          {% break %}            {% break %}
+
+        {% endif %}          {% endif %}
+
+      {% endfor %}        {% endfor %}
+
+            
+
+      {% unless product.featured_media %}        {% unless product.featured_media %}
+
+        {% assign skip_product = true %}          {% assign skip_product = true %}
+
+      {% endunless %}        {% endunless %}
+
+            
+
+      {% unless skip_product %}        {% unless skip_product %}
+
+        {% liquid          {% liquid
+
+          assign product_colors = ''            assign product_colors = ''
+
+          for option in product.options_with_values            for option in product.options_with_values
+
+            if option.name == 'Color' or option.name == 'Colour'              if option.name == 'Color' or option.name == 'Colour'
+
+              for value in option.values                for value in option.values
+
+                assign product_colors = product_colors | append: value | handleize | append: ' '                  assign product_colors = product_colors | append: value | handleize | append: ' '
+
+              endfor                endfor
+
+            endif              endif
+
+          endfor            endfor
+
+        %}          %}
+
+        <div class="new-arrivals__card" data-product-colors="{{ product_colors | strip }}">          <div class="new-arrivals__card" data-product-colors="{{ product_colors | strip }}">
+
+          <div class="new-arrivals__image-container">            <div class="new-arrivals__image-container">
+
+            <a href="{{ product.url }}" class="new-arrivals__link">              <a href="{{ product.url }}" class="new-arrivals__link">
+
+              <img                 <img 
+
+                src="{{ product.featured_media | image_url: width: 280 }}"                   src="{{ product.featured_media | image_url: width: 280 }}" 
+
+                alt="{{ product.featured_media.alt | default: product.title | escape }}"                  alt="{{ product.featured_media.alt | default: product.title | escape }}"
+
+                class="new-arrivals__image"                  class="new-arrivals__image"
+
+                loading="lazy"                  loading="lazy"
+
+                width="280"                  width="280"
+
+                height="420"                  height="420"
+
+                data-product-title="{{ product.title }}"                  data-product-title="{{ product.title }}"
+
+                data-image-id="{{ product.featured_media.id }}"                  data-image-id="{{ product.featured_media.id }}"
+
+              >                >
+
+                            
+
+              {% if section.settings.show_new_badge %}                {% if section.settings.show_new_badge %}
+
+                <span class="new-arrivals__badge">NEW</span>                  <span class="new-arrivals__badge">NEW</span>
+
+              {% endif %}                {% endif %}
+
+            </a>              </a>
+
+                        
+
+            {% if section.settings.show_wishlist %}              {% if section.settings.show_wishlist %}
+
+              <button class="new-arrivals__heart" aria-label="Add {{ product.title }} to wishlist" data-product-id="{{ product.id }}">                <button class="new-arrivals__heart" aria-label="Add {{ product.title }} to wishlist" data-product-id="{{ product.id }}">
+
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+                  <path d="M20.84 4.61C20.3292 4.099 19.7228 3.69364 19.0554 3.41708C18.3879 3.14052 17.6725 2.99817 16.95 2.99817C16.2275 2.99817 15.5121 3.14052 14.8446 3.41708C14.1772 3.69364 13.5708 4.099 13.06 4.61L12 5.67L10.94 4.61C9.9083 3.5783 8.50903 2.9987 7.05 2.9987C5.59096 2.9987 4.19169 3.5783 3.16 4.61C2.1283 5.6417 1.5487 7.04097 1.5487 8.5C1.5487 9.95903 2.1283 11.3583 3.16 12.39L4.22 13.45L12 21.23L19.78 13.45L20.84 12.39C21.351 11.8792 21.7563 11.2728 22.0329 10.6053C22.3095 9.93789 22.4518 9.22248 22.4518 8.5C22.4518 7.77752 22.3095 7.06211 22.0329 6.39467C21.7563 5.72723 21.351 5.1208 20.84 4.61Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>                    <path d="M20.84 4.61C20.3292 4.099 19.7228 3.69364 19.0554 3.41708C18.3879 3.14052 17.6725 2.99817 16.95 2.99817C16.2275 2.99817 15.5121 3.14052 14.8446 3.41708C14.1772 3.69364 13.5708 4.099 13.06 4.61L12 5.67L10.94 4.61C9.9083 3.5783 8.50903 2.9987 7.05 2.9987C5.59096 2.9987 4.19169 3.5783 3.16 4.61C2.1283 5.6417 1.5487 7.04097 1.5487 8.5C1.5487 9.95903 2.1283 11.3583 3.16 12.39L4.22 13.45L12 21.23L19.78 13.45L20.84 12.39C21.351 11.8792 21.7563 11.2728 22.0329 10.6053C22.3095 9.93789 22.4518 9.22248 22.4518 8.5C22.4518 7.77752 22.3095 7.06211 22.0329 6.39467C21.7563 5.72723 21.351 5.1208 20.84 4.61Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                </svg>                  </svg>
+
+              </button>                </button>
+
+            {% endif %}              {% endif %}
+
+          </div>            </div>
+
+                    
+
+          <div class="new-arrivals__info">            <div class="new-arrivals__info">
+
+            <h3 class="new-arrivals__product-title">              <h3 class="new-arrivals__product-title">
+
+              <a href="{{ product.url }}">{{ product.title }}</a>                <a href="{{ product.url }}">{{ product.title }}</a>
+
+            </h3>              </h3>
+
+            <div class="new-arrivals__price">              <div class="new-arrivals__price">
+
+              {% if product.compare_at_price > product.price %}                {% if product.compare_at_price > product.price %}
+
+                <span class="new-arrivals__price--sale">{{ product.price | money }}</span>                  <span class="new-arrivals__price--sale">{{ product.price | money }}</span>
+
+                <span class="new-arrivals__price--compare">{{ product.compare_at_price | money }}</span>                  <span class="new-arrivals__price--compare">{{ product.compare_at_price | money }}</span>
+
+              {% else %}                {% else %}
+
+                <span class="new-arrivals__price--regular">{{ product.price | money }}</span>                  <span class="new-arrivals__price--regular">{{ product.price | money }}</span>
+
+              {% endif %}                {% endif %}
+
+            </div>              </div>
+
+                        
+
+            {% if section.settings.show_quick_add and product.available %}              {% if section.settings.show_quick_add and product.available %}
+
+              <button class="new-arrivals__quick-add button button--primary" data-product-id="{{ product.id }}">                <button class="new-arrivals__quick-add button button--primary" data-product-id="{{ product.id }}">
+
+                Quick Add                  Quick Add
+
+              </button>                </button>
+
+            {% endif %}              {% endif %}
+
+          </div>            </div>
+
+        </div>          </div>
+
+
+
+        {% assign products_shown = products_shown | plus: 1 %}          {% assign products_shown = products_shown | plus: 1 %}
+
+        {% unless products_shown >= max_items %}          {% unless products_shown >= max_items %}
+
+          <!--@list/split-->            <!--@list/split-->
+
+        {% endunless %}          {% endunless %}
+
+      {% endunless %}        {% endunless %}
+
+    {% endfor %}      {% endfor %}
+
+  {% endcapture %}    {% endcapture %}
+
+              <img 
+
+  {% liquid                src="{{ product.featured_media | image_url: width: 280 }}" 
+
+    assign list_items_array = list_items | strip | split: '<!--@list/split-->'                alt="{{ product.featured_media.alt | default: product.title | escape }}"
+
+  %}                class="new-arrivals__image"
+
+                loading="lazy"
+
+  <div                width="280"
+
+    class="                height="420"
+
+      resource-list                data-product-title="{{ product.title }}"
+
+      new-arrivals__products                data-image-id="{{ product.featured_media.id }}"
+
+      {% if section.settings.layout_type == 'carousel' %}              >
+
+        force-full-width              
+
+      {% endif %}              {% if section.settings.show_new_badge %}
+
+      {% if section.settings.carousel_on_mobile and section.settings.layout_type != 'carousel' %}                <span class="new-arrivals__badge">NEW</span>
+
+        hidden--mobile              {% endif %}
+
+      {% endif %}      "step": 1,
+
+      {{ classes }}      "unit": "px",
+
+    "      "default": 0
+
+    style="{{ styles }}"    },
+
+    {% if section.settings.layout_type == 'grid' %}    {
+
+      data-testid="resource-list-grid"      "type": "range",
+
+    {% endif %}      "id": "padding-block-end",
+
+    data-products-container      "label": "Bottom Padding",
+
+  >      "min": 0,
+
+    {% case section.settings.layout_type %}      "max": 100,
+
+      {% when 'grid' %}      "step": 1,
+
+        {{ list_items }}      "unit": "px",
+
+      {% when 'carousel' %}      "default": 0
+
+        {% render 'resource-list-carousel',    },
+
+          ref: 'resourceListCarousel',    {
+
+          slides: list_items_array,      "type": "header",
+
+          slide_count: max_items,      "content": "Image Filtering"
+
+          settings: section.settings    },
+
+        %}    {
+
+      {% when 'editorial' %}      "type": "checkbox",
+
+        {% render 'editorial-product-grid', items: list_items_array %}      "id": "skip_placeholder_images",
+
+    {% endcase %}      "label": "Skip placeholder images",
+
+  </div>      "default": false,
+
+      "info": "Automatically skip products with placeholder, sample, or test images"
+
+  {% if section.settings.carousel_on_mobile and section.settings.layout_type != 'carousel' %}    },
+
+    {% liquid    {
+
+      assign mobile_carousel_gap = section.settings.columns_gap      "type": "text",
+
+    %}      "id": "excluded_product_ids",
+
+    <div      "label": "Exclude Product IDs",
+
+      class="      "info": "Comma-separated list of product IDs to exclude (e.g., 123456789,987654321)",
+
+        resource-list      "placeholder": "123456789,987654321"
+
+        hidden--desktop    },
+
+        force-full-width    {
+
+      "      "type": "header",
+
+      style="      "content": "Card Features"
+
+        --resource-list-column-gap-desktop: {{ mobile_carousel_gap }}px;    },
+
+        --column-count: {{ section.settings.columns }};    {
+
+        --mobile-card-size: {{ section.settings.mobile_card_size }};      "type": "checkbox",
+
+      "      "id": "show_new_badge",
+
+    >      "label": "Show 'NEW' badge on products",
+
+      {% render 'resource-list-carousel',      "default": true
+
+        ref: 'resourceListCarouselMobile',    },
+
+        slides: list_items_array,    {
+
+        slide_count: max_items,      "type": "checkbox",
+
+        settings: section.settings      "id": "show_wishlist",
+
+      %}      "label": "Show wishlist heart button",
+
+    </div>      "default": true
+
+  {% endif %}    },
+
+    {
+
+  {% comment %} Removed blocks content to eliminate unwanted button {% endcomment %}      "type": "checkbox",
+
+</div>      "id": "show_quick_add",
+
+{% schema %}      "label": "Show quick add button",
+
+{      "default": true
+
+  "name": "Product List",    }
+
+  "class": "ui-test-product-list",  ],
+
+  "blocks": [  "presets": [
+
+    {    {
+
+      "type": "@theme"      "name": "Product List",
+
+    },      "settings": {
+
+    {        "max_products": 8,
+
+      "type": "@app"        "layout_type": "grid",
+
+    },        "columns": 4,
+
+    {        "mobile_columns": "2",
+
+      "type": "_divider"        "show_new_badge": true,
+
+    }        "show_wishlist": true,
+
+  ],        "show_quick_add": true
+
+  "disabled_on": {      }
+
+    "groups": ["header", "footer"]    }
+
+  },  ]
+
+  "settings": [}
+
+    {{% endschema %}
+
+      "type": "collection",
+
+      "id": "collection",<style>
+
+      "label": "Collection"  /* Prevent horizontal scroll on mobile */
+
+    },  .section-resource-list {
+
+    {    width: 100%;
+
+      "type": "select",    max-width: 100%;
+
+      "id": "layout_type",    overflow-x: hidden;
+
+      "label": "Layout Type",  }
+
+      "options": [
+
+        {  .resource-list {
+
+          "value": "grid",    width: 100%;
+
+          "label": "Grid"    max-width: 100%;
+
+        },  }
+
+        {
+
+          "value": "carousel",  .new-arrivals__card {
+
+          "label": "Carousel"    flex: 0 0 auto;
+
+        },    width: 100%;
+
+        {  max-width: 100%;
+
+          "value": "editorial",    display: flex;
+
+          "label": "Editorial"    flex-direction: column;
+
+        }    background: #ffffff;
+
+      ],    border-radius: 20px;
+
+      "default": "grid"    overflow: hidden;
+
+    },    transition: transform 0.35s ease, box-shadow 0.35s ease;
+
+    {    box-sizing: border-box;
+
+      "type": "checkbox",    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+
+      "id": "carousel_on_mobile",    border: 1px solid rgba(15, 23, 42, 0.06);
+
+      "label": "Carousel on Mobile",  }
+
+      "default": false
+
+    },  .new-arrivals__card:hover {
+
+    {    transform: translateY(-6px);
+
+      "type": "range",    box-shadow: 0 16px 34px rgba(15, 23, 42, 0.12);
+
+      "id": "max_products",  }
+
+      "label": "Product Count",
+
+      "min": 1,  .new-arrivals__image-container {
+
+      "max": 16,    position: relative;
+
+      "step": 1,    width: 100%;
+
+      "default": 4    height: 0;
+
+    },    padding-bottom: 130%;
+
+    {    overflow: hidden;
+
+      "type": "range",    background: linear-gradient(135deg, #f6f8fb 0%, #e4ebf5 100%);
+
+      "id": "columns",  }
+
+      "label": "Columns",
+
+      "min": 1,  .new-arrivals__link {
+
+      "max": 8,    display: block;
+
+      "step": 1,    position: absolute;
+
+      "default": 4    top: 0;
+
+    },    left: 0;
+
+    {    width: 100%;
+
+      "type": "select",    height: 100%;
+
+      "id": "mobile_columns",    text-decoration: none;
+
+      "label": "Mobile Columns",  }
+
+      "options": [
+
+        {  .new-arrivals__image {
+
+          "value": "1",    position: absolute;
+
+          "label": "1"    top: 0;
+
+        },    left: 0;
+
+        {    width: 100%;
+
+          "value": "2",    height: 100%;
+
+          "label": "2"    object-fit: cover;
+
+        }    transition: transform 0.4s ease;
+
+      ],  }
+
+      "default": "2"
+
+    },  .new-arrivals__card:hover .new-arrivals__image {
+
+    {    transform: scale(1.07);
+
+      "type": "select",  }
+
+      "id": "mobile_card_size",
+
+      "label": "Mobile Card Size",  .new-arrivals__badge {
+
+      "options": [    position: absolute;
+
+        {    top: 16px;
+
+          "value": "60cqw",    left: 16px;
+
+          "label": "Large"    background: #e74c3c;
+
+        },    color: #ffffff;
+
+        {    font-size: 11px;
+
+          "value": "44cqw",    font-weight: 600;
+
+          "label": "Small"    letter-spacing: 0.5px;
+
+        }    padding: 4px 10px;
+
+      ],    border-radius: 999px;
+
+      "default": "60cqw"    text-transform: uppercase;
+
+    },  }
+
+    {
+
+      "type": "range",  .new-arrivals__heart {
+
+      "id": "columns_gap",    position: absolute;
+
+      "label": "Horizontal Gap",    top: 16px;
+
+      "min": 0,    right: 16px;
+
+      "max": 100,    width: 38px;
+
+      "step": 1,    height: 38px;
+
+      "unit": "px",    background: rgba(255, 255, 255, 0.92);
+
+      "default": 8    border: none;
+
+    },    border-radius: 50%;
+
+    {    display: flex;
+
+      "type": "range",    align-items: center;
+
+      "id": "rows_gap",    justify-content: center;
+
+      "label": "Vertical Gap",    cursor: pointer;
+
+      "min": 0,    transition: all 0.3s ease;
+
+      "max": 100,    opacity: 0;
+
+      "step": 1,  }
+
+      "unit": "px",
+
+      "default": 8  .new-arrivals__card:hover .new-arrivals__heart {
+
+    },    opacity: 1;
+
+    {  }
+
+      "type": "select",
+
+      "id": "icons_style",  .new-arrivals__heart:hover {
+
+      "label": "Icon Style",    background: #fff;
+
+      "options": [    transform: scale(1.1);
+
+        {  }
+
+          "value": "arrow",
+
+          "label": "Arrows"  .new-arrivals__heart svg {
+
+        },    color: #666;
+
+        {  }
+
+          "value": "chevron",
+
+          "label": "Chevrons"  .new-arrivals__heart:hover svg {
+
+        },    color: #e74c3c;
+
+        {  }
+
+          "value": "none",
+
+          "label": "None"  .new-arrivals__info {
+
+        }    padding: 20px 18px 22px;
+
+      ],    flex: 1;
+
+      "default": "arrow"    display: flex;
+
+    },    flex-direction: column;
+
+    {    gap: 10px;
+
+      "type": "select",  }
+
+      "id": "icons_shape",
+
+      "label": "Icon Background",  .new-arrivals__product-title {
+
+      "options": [    margin: 0;
+
+        {    font-size: 18px;
+
+          "value": "none",    font-weight: 600;
+
+          "label": "None"    line-height: 1.35;
+
+        },  }
+
+        {
+
+          "value": "circle",  .new-arrivals__product-title a {
+
+          "label": "Circle"    color: var(--color-foreground);
+
+        },    text-decoration: none;
+
+        {    transition: color 0.3s ease;
+
+          "value": "square",  }
+
+          "label": "Square"
+
+        }  .new-arrivals__product-title a:hover {
+
+      ],    color: var(--color-foreground-accent);
+
+      "default": "none"  }
+
+    },
+
+    {  .new-arrivals__price {
+
+      "type": "select",    display: flex;
+
+      "id": "section_width",    align-items: center;
+
+      "label": "Width",    gap: 10px;
+
+      "options": [    font-weight: 600;
+
+        {    font-size: 16px;
+
+          "value": "page-width",  }
+
+          "label": "Page Width"
+
+        },  .new-arrivals__price--regular {
+
+        {    color: var(--color-foreground);
+
+          "value": "full-width",  }
+
+          "label": "Full Width"
+
+        }  .new-arrivals__price--sale {
+
+      ],    color: #e74c3c;
+
+      "default": "page-width"  }
+
+    },
+
+    {  .new-arrivals__price--compare {
+
+      "type": "select",    color: var(--color-foreground-muted);
+
+      "id": "horizontal_alignment",    text-decoration: line-through;
+
+      "label": "Alignment",    font-size: 14px;
+
+      "options": [  }
+
+        {
+
+          "value": "flex-start",  .new-arrivals__quick-add {
+
+          "label": "Left"    margin-top: 12px;
+
+        },    width: 100%;
+
+        {    padding: 12px 18px;
+
+          "value": "center",    font-size: 15px;
+
+          "label": "Center"    background: #111827;
+
+        },    color: #ffffff;
+
+        {    border: none;
+
+          "value": "flex-end",    border-radius: 999px;
+
+          "label": "Right"    cursor: pointer;
+
+        }    transition: all 0.3s ease;
+
+      ],    font-weight: 600;
+
+      "default": "flex-start"    letter-spacing: 0.4px;
+
+    },  }
+
+    {
+
+      "type": "range",  .new-arrivals__quick-add:hover {
+
+      "id": "gap",    background: #1f2937;
+
+      "label": "Gap",    transform: translateY(-2px);
+
+      "min": 0,    box-shadow: 0 10px 18px rgba(17, 24, 39, 0.18);
+
+      "max": 100,  }
+
+      "step": 1,
+
+      "unit": "px",  .new-arrivals__products {
+
+      "default": 12    display: flex;
+
+    },    gap: clamp(20px, 3vw, 32px);
+
+    {    flex-wrap: wrap;
+
+      "type": "color_scheme",  }
+
+      "id": "color_scheme",
+
+      "label": "Color Scheme",  /* Grid layout adjustments */
+
+      "default": "scheme-1"  .resource-list--grid.new-arrivals__products {
+
+    },    display: grid;
+
+    {    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+
+      "type": "range",    gap: clamp(20px, 3vw, 32px);
+
+      "id": "padding-block-start",    max-width: 1200px;
+
+      "label": "Top Padding",    margin: 0 auto;
+
+      "min": 0,    align-items: stretch;
+
+      "max": 100,  }
+
+      "step": 1,
+
+      "unit": "px",  /* Tablet responsiveness (768px - 1024px) */
+
+      "default": 0  @media (max-width: 1024px) and (min-width: 769px) {
+
+    },    .resource-list--grid.new-arrivals__products {
+
+    {      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+
+      "type": "range",      gap: 20px 16px;
+
+      "id": "padding-block-end",    }
+
+      "label": "Bottom Padding",    
+
+      "min": 0,    .new-arrivals__card {
+
+      "max": 100,      width: 100%;
+
+      "step": 1,      max-width: 100%;
+
+      "unit": "px",    }
+
+      "default": 0    
+
+    },    .new-arrivals__info {
+
+    {      padding: 12px;
+
+      "type": "header",    }
+
+      "content": "Image Filtering"    
+
+    },    .new-arrivals__product-title {
+
+    {      font-size: 14px;
+
+      "type": "checkbox",    }
+
+      "id": "skip_placeholder_images",    
+
+      "label": "Skip placeholder images",    .new-arrivals__quick-add {
+
+      "default": false,      padding: 6px 12px;
+
+      "info": "Automatically skip products with placeholder, sample, or test images"      font-size: 13px;
+
+    },    }
+
+    {  }
+
+      "type": "text",
+
+      "id": "excluded_product_ids",  /* Mobile responsiveness (below 768px) */
+
+      "label": "Exclude Product IDs",  @media (max-width: 768px) {
+
+      "info": "Comma-separated list of product IDs to exclude (e.g., 123456789,987654321)",    .section-resource-list {
+
+      "placeholder": "123456789,987654321"      padding: 0 12px;
+
+    },    }
+
+    {    
+
+      "type": "header",    .resource-list--grid.new-arrivals__products {
+
+      "content": "Card Features"      grid-template-columns: repeat(2, 1fr);
+
+    },      gap: 12px 10px;
+
+    {      width: 100%;
+
+      "type": "checkbox",    }
+
+      "id": "show_new_badge",    
+
+      "label": "Show 'NEW' badge on products",    .new-arrivals__card {
+
+      "default": true      width: 100%;
+
+    },      max-width: 100%;
+
+    {      border-radius: 12px;
+
+      "type": "checkbox",      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+      "id": "show_wishlist",      transition: all 0.25s ease;
+
+      "label": "Show wishlist heart button",    }
+
+      "default": true    
+
+    },    .new-arrivals__card:hover {
+
+    {      transform: translateY(-2px);
+
+      "type": "checkbox",      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+
+      "id": "show_quick_add",    }
+
+      "label": "Show quick add button",    
+
+      "default": true    .new-arrivals__image-container {
+
+    }      padding-bottom: 125%; /* Slightly taller aspect for mobile */
+
+  ],      border-radius: 12px 12px 0 0;
+
+  "presets": [    }
+
+    {    
+
+      "name": "Product List",    .new-arrivals__image {
+
+      "settings": {      object-fit: cover;
+
+        "max_products": 8,    }
+
+        "layout_type": "grid",    
+
+        "columns": 4,    .new-arrivals__info {
+
+        "mobile_columns": "2",      padding: 10px 8px;
+
+        "show_new_badge": true,      gap: 6px;
+
+        "show_wishlist": true,    }
+
+        "show_quick_add": true    
+
+      }    .new-arrivals__product-title {
+
+    }      font-size: 12px;
+
+  ]      line-height: 1.3;
+
+}      font-weight: 600;
+
+{% endschema %}      overflow: hidden;
+
+      text-overflow: ellipsis;
+
+<style>      display: -webkit-box;
+
+  .section-resource-list {      -webkit-line-clamp: 2;
+
+    width: 100%;      -webkit-box-orient: vertical;
+
+    max-width: 100%;    }
+
+    overflow-x: hidden;    
+
+  }    .new-arrivals__price {
+
+      font-size: 13px;
+
+  .section-resource-list__header {      font-weight: 700;
+
+    margin: 0 auto clamp(24px, 4vw, 36px);    }
+
+    width: 100%;    
+
+    max-width: 1200px;    .new-arrivals__price--compare {
+
+    padding: 0 clamp(12px, 3vw, 20px);      font-size: 11px;
+
+  }    }
+
+    
+
+  .section-resource-list h2.new-arrivals-title,    .new-arrivals__quick-add {
+
+  .section-resource-list__header h2.new-arrivals-title,      padding: 8px 10px;
+
+  h2.new-arrivals-title {      font-size: 11px;
+
+    font-size: clamp(36px, 5vw, 48px);      margin-top: 6px;
+
+    font-weight: 700;      border-radius: 8px;
+
+    color: #000000 !important;      font-weight: 600;
+
+    margin: 0;    }
+
+    letter-spacing: -0.8px;    
+
+    line-height: 1.1;    .new-arrivals__badge {
+
+  }      font-size: 8px;
+
+      padding: 3px 7px;
+
+  .resource-list {      top: 6px;
+
+    width: 100%;      left: 6px;
+
+    max-width: 100%;      border-radius: 10px;
+
+  }    }
+
+    
+
+  .new-arrivals__products {    .new-arrivals__heart {
+
+    display: grid;      width: 30px;
+
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));      height: 30px;
+
+    gap: clamp(20px, 3vw, 32px);      top: 6px;
+
+    max-width: 1200px;      right: 6px;
+
+    margin: 0 auto;      opacity: 1; /* Always show on mobile */
+
+    align-items: stretch;      background: rgba(255, 255, 255, 0.95);
+
+  }      backdrop-filter: blur(4px);
+
+    }
+
+  .new-arrivals__card {    
+
+    display: flex;    .new-arrivals__heart svg {
+
+    flex-direction: column;      width: 16px;
+
+    height: 100%;      height: 16px;
+
+    background: #ffffff;    }
+
+    border-radius: 20px;  }
+
+    overflow: hidden;
+
+    border: 1px solid rgba(15, 23, 42, 0.06);  /* Extra small mobile (below 480px) */
+
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);  @media (max-width: 480px) {
+
+    transition: transform 0.35s ease, box-shadow 0.35s ease;    .section-resource-list {
+
+  }      padding: 0 10px;
+
+      margin-top: 20px;
+
+  .new-arrivals__card:hover {    }
+
+    transform: translateY(-6px);    
+
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.14);    .resource-list--grid.new-arrivals__products {
+
+  }      gap: 10px 8px;
+
+      grid-template-columns: repeat(2, 1fr);
+
+  .new-arrivals__image-container {    }
+
+    position: relative;    
+
+    width: 100%;    .new-arrivals__card {
+
+    height: 0;      border-radius: 10px;
+
+    padding-bottom: 130%;    }
+
+    background: linear-gradient(135deg, #f6f8fb 0%, #e4ebf5 100%);    
+
+    overflow: hidden;    .new-arrivals__image-container {
+
+  }      border-radius: 10px 10px 0 0;
+
+    }
+
+  .new-arrivals__link {    
+
+    position: absolute;    .new-arrivals__info {
+
+    inset: 0;      padding: 8px 6px;
+
+    display: block;      gap: 5px;
+
+  }    }
+
+    
+
+  .new-arrivals__image {    .new-arrivals__product-title {
+
+    position: absolute;      font-size: 11px;
+
+    inset: 0;      line-height: 1.25;
+
+    width: 100%;    }
+
+    height: 100%;    
+
+    object-fit: cover;    .new-arrivals__price {
+
+    transition: transform 0.4s ease;      font-size: 12px;
+
+  }      gap: 5px;
+
+    }
+
+  .new-arrivals__card:hover .new-arrivals__image {    
+
+    transform: scale(1.08);    .new-arrivals__price--compare {
+
+  }      font-size: 10px;
+
+    }
+
+  .new-arrivals__badge {    
+
+    position: absolute;    .new-arrivals__quick-add {
+
+    top: 16px;      padding: 7px 8px;
+
+    left: 16px;      font-size: 10px;
+
+    background: #e74c3c;      border-radius: 6px;
+
+    color: #ffffff;    }
+
+    font-size: 11px;    
+
+    font-weight: 600;    .new-arrivals__badge {
+
+    letter-spacing: 0.5px;      font-size: 7px;
+
+    padding: 4px 10px;      padding: 2px 6px;
+
+    border-radius: 999px;    }
+
+    text-transform: uppercase;    
+
+  }    .new-arrivals__heart {
+
+      width: 28px;
+
+  .new-arrivals__heart {      height: 28px;
+
+    position: absolute;    }
+
+    top: 16px;    
+
+    right: 16px;    .new-arrivals__heart svg {
+
+    width: 40px;      width: 14px;
+
+    height: 40px;      height: 14px;
+
+    background: rgba(255, 255, 255, 0.92);    }
+
+    border: none;  }
+
+    border-radius: 50%;
+
+    display: flex;  /* New Arrivals Title Styling */
+
+    align-items: center;  .section-resource-list h2.new-arrivals-title,
+
+    justify-content: center;  .section-resource-list__header h2.new-arrivals-title,
+
+    cursor: pointer;  h2.new-arrivals-title {
+
+    transition: transform 0.3s ease, box-shadow 0.3s ease;    font-size: clamp(36px, 5vw, 48px);
+
+    box-shadow: 0 8px 18px rgba(17, 24, 39, 0.12);    font-weight: 700;
+
+    opacity: 0;    color: #000000 !important;
+
+  }    margin: 0;
+
+    letter-spacing: -0.8px;
+
+  .new-arrivals__card:hover .new-arrivals__heart {    text-align: left;
+
+    opacity: 1;    line-height: 1.1;
+
+  }  }
+
+  
+
+  .new-arrivals__heart:hover {  /* Section header spacing to prevent overlap */
+
+    transform: scale(1.08);  .section-resource-list__header {
+
+    box-shadow: 0 10px 20px rgba(17, 24, 39, 0.16);    margin: 0 auto 36px !important;
+
+  }    width: 100% !important;
+
+    height: auto !important;
+
+  .new-arrivals__heart svg {    max-width: 1200px;
+
+    width: 18px;    padding: 0 clamp(12px, 3vw, 20px);
+
+    height: 18px;  }
+
+    color: #4b5563;
+
+  }  /* Responsive styling for new arrivals title */
+
+  @media (max-width: 768px) {
+
+  .new-arrivals__heart:hover svg {    .section-resource-list h2.new-arrivals-title,
+
+    color: #e74c3c;    .section-resource-list__header h2.new-arrivals-title,
+
+  }    h2.new-arrivals-title {
+
+      font-size: 32px;
+
+  .new-arrivals__info {      margin: 0;
+
+    flex: 1;      text-align: center;
+
+    display: flex;      color: #000000 !important;
+
+    flex-direction: column;    }
+
+    justify-content: space-between;    
+
+    padding: 20px 18px 22px;    .section-resource-list__header {
+
+    gap: 12px;      margin-bottom: 28px !important;
+
+  }      width: 100% !important;
+
+      padding: 0 16px;
+
+  .new-arrivals__product-title {    }
+
+    margin: 0;  }
+
+    font-size: 18px;
+
+    font-weight: 600;  @media (max-width: 480px) {
+
+    line-height: 1.35;    .section-resource-list h2.new-arrivals-title,
+
+  }    .section-resource-list__header h2.new-arrivals-title,
+
+    h2.new-arrivals-title {
+
+  .new-arrivals__product-title a {      font-size: 26px;
+
+    color: var(--color-foreground);      margin: 0;
+
+    text-decoration: none;      letter-spacing: -0.4px;
+
+    transition: color 0.3s ease;      color: #000000 !important;
+
+  }    }
+
+    
+
+  .new-arrivals__product-title a:hover {    .section-resource-list__header {
+
+    color: var(--color-foreground-accent);      margin-bottom: 26px !important;
+
+  }      padding: 0 12px;
+
+      width: 100% !important;
+
+  .new-arrivals__price {    }
+
+    display: flex;  }
+
+    align-items: center;
+
+    gap: 10px;  @media (max-width: 360px) {
+
+    font-weight: 600;    .section-resource-list h2.new-arrivals-title,
+
+    font-size: 16px;    .section-resource-list__header h2.new-arrivals-title,
+
+  }    h2.new-arrivals-title {
+
+      font-size: 24px;
+
+  .new-arrivals__price--regular {      margin: 0;
+
+    color: var(--color-foreground);      color: #000000 !important;
+
+  }    }
+
+    
+
+  .new-arrivals__price--sale {    .section-resource-list__header {
+
+    color: #e74c3c;      margin-bottom: 22px !important;
+
+  }      width: 100% !important;
+
+      padding: 0 14px;
+
+  .new-arrivals__price--compare {    }
+
+    color: var(--color-foreground-muted);    
+
+    text-decoration: line-through;    .section-resource-list {
+
+    font-size: 14px;      padding: 0 14px;
+
+  }      margin-top: 18px;
+
+    }
+
+  .new-arrivals__quick-add {    
+
+    margin-top: 12px;    .resource-list--grid.new-arrivals__products {
+
+    width: 100%;      gap: 14px;
+
+    padding: 12px 18px;    }
+
+    font-size: 15px;    
+
+    font-weight: 600;    .new-arrivals__card {
+
+    background: #111827;      border-radius: 16px;
+
+    color: #ffffff;    }
+
+    border: none;    
+
+    border-radius: 999px;    .new-arrivals__image-container {
+
+    cursor: pointer;      border-radius: 16px 16px 0 0;
+
+    letter-spacing: 0.4px;      padding-bottom: 130%;
+
+    transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;    }
+
+  }    
+
+    .new-arrivals__info {
+
+  .new-arrivals__quick-add:hover {      padding: 10px 10px 12px;
+
+    background: #1f2937;      gap: 5px;
+
+    transform: translateY(-2px);    }
+
+    box-shadow: 0 10px 18px rgba(17, 24, 39, 0.18);    
+
+  }    .new-arrivals__product-title {
+
+      font-size: 12px;
+
+  .new-arrivals__quick-add:active {      line-height: 1.3;
+
+    transform: translateY(0);    }
+
+  }    
+
+    .new-arrivals__price {
+
+  /* Tablet landscape */      font-size: 12px;
+
+  @media (max-width: 1024px) and (min-width: 769px) {    }
+
+    .new-arrivals__products {    
+
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));    .new-arrivals__price--compare {
+
+      gap: 24px 20px;      font-size: 10px;
+
+    }    }
+
+    
+
+    .new-arrivals__info {    .new-arrivals__quick-add {
+
+      padding: 18px 16px 20px;      padding: 8px 12px;
+
+    }      font-size: 10px;
+
+      margin-top: 6px;
+
+    .new-arrivals__product-title {    }
+
+      font-size: 17px;    
+
+    }    .new-arrivals__badge {
+
+      font-size: 7px;
+
+    .new-arrivals__price {      padding: 2px 6px;
+
+      font-size: 15px;      top: 6px;
+
+    }      left: 6px;
+
+    }
+
+    .new-arrivals__quick-add {    
+
+      padding: 10px 16px;    .new-arrivals__heart {
+
+      font-size: 14px;      width: 28px;
+
+    }      height: 28px;
+
+  }      top: 6px;
+
+      right: 6px;
+
+  /* Tablet portrait & large mobile */    }
+
+  @media (max-width: 768px) {    
+
+    .section-resource-list__header {    .new-arrivals__heart svg {
+
+      padding: 0 16px;      width: 12px;
+
+      margin-bottom: 24px;      height: 12px;
+
+      text-align: center;    }
+
+    }  }
+
+
+
+    .section-resource-list h2.new-arrivals-title,  /* Hide any remaining buttons */
+
+    .section-resource-list__header h2.new-arrivals-title,  .section-resource-list__header a,
+
+    h2.new-arrivals-title {  .section-resource-list__header button,
+
+      font-size: 32px;  .section-resource-list__content a,
+
+    }  .section-resource-list__content button {
+
+    display: none !important;
+
+    .new-arrivals__products {  }
+
+      grid-template-columns: repeat(2, minmax(0, 1fr));</style>
+      gap: 16px 14px;
+      padding: 0 16px;
+    }
+
+    .new-arrivals__card {
+      border-radius: 18px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+    }
+
+    .new-arrivals__image-container {
+      padding-bottom: 128%;
+    }
+
+    .new-arrivals__info {
+      padding: 16px 14px 18px;
+      gap: 8px;
+    }
+
+    .new-arrivals__product-title {
+      font-size: 15px;
+    }
+
+    .new-arrivals__price {
+      font-size: 14px;
+    }
+
+    .new-arrivals__price--compare {
+      font-size: 12px;
+    }
+
+    .new-arrivals__quick-add {
+      padding: 10px 14px;
+      font-size: 12px;
+    }
+
+    .new-arrivals__badge {
+      font-size: 9px;
+      padding: 3px 8px;
+      top: 12px;
+      left: 12px;
+    }
+
+    .new-arrivals__heart {
+      width: 34px;
+      height: 34px;
+      top: 12px;
+      right: 12px;
+      opacity: 1;
+    }
+
+    .new-arrivals__heart svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .new-arrivals__products {
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 0 18px;
+    }
+
+    .section-resource-list__header {
+      padding: 0 18px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .section-resource-list h2.new-arrivals-title,
+    .section-resource-list__header h2.new-arrivals-title,
+    h2.new-arrivals-title {
+      font-size: 26px;
+      letter-spacing: -0.4px;
+    }
+
+    .new-arrivals__products {
+      gap: 16px;
+      padding: 0 16px;
+    }
+
+    .new-arrivals__info {
+      padding: 14px 14px 16px;
+    }
+
+    .new-arrivals__product-title {
+      font-size: 14px;
+    }
+
+    .new-arrivals__price {
+      font-size: 13px;
+      gap: 6px;
+    }
+
+    .new-arrivals__quick-add {
+      padding: 9px 14px;
+      font-size: 11px;
+    }
+
+    .new-arrivals__badge {
+      font-size: 8px;
+      padding: 2px 7px;
+    }
+
+    .new-arrivals__heart {
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .section-resource-list h2.new-arrivals-title,
+    .section-resource-list__header h2.new-arrivals-title,
+    h2.new-arrivals-title {
+      font-size: 24px;
+    }
+
+    .new-arrivals__products {
+      padding: 0 14px;
+      gap: 14px;
+    }
+
+    .new-arrivals__card {
+      border-radius: 16px;
+    }
+
+    .new-arrivals__info {
+      padding: 12px 12px 14px;
+    }
+
+    .new-arrivals__product-title {
+      font-size: 13px;
+    }
+
+    .new-arrivals__price {
+      font-size: 12px;
+    }
+
+    .new-arrivals__price--compare {
+      font-size: 10px;
+    }
+
+    .new-arrivals__quick-add {
+      padding: 8px 12px;
+      font-size: 10px;
+    }
+
+    .new-arrivals__badge {
+      top: 10px;
+      left: 10px;
+    }
+
+    .new-arrivals__heart {
+      width: 28px;
+      height: 28px;
+      top: 10px;
+      right: 10px;
+    }
+  }
+
+  /* Hide any remaining buttons from default resource list header */
+  .section-resource-list__header a,
+  .section-resource-list__header button,
+  .section-resource-list__content a,
+  .section-resource-list__content button {
+    display: none !important;
+  }
+</style>

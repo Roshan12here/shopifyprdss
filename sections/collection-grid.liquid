@@ -1,0 +1,459 @@
+{% comment %}
+  Collection Grid Section with 4 Cards - Modern Responsive Design
+{% endcomment %}
+
+<div class="collection-grid section-{{ section.id }}-padding">
+  <div class="collection-grid__container">
+    <h2 class="collection-grid__title">Collection</h2>
+    <div class="collection-grid__layout">
+      {% assign card_data = 'co3.png,Co-Ords/Activewear,/collections/co-ords|co1.png,Clothing,/collections/clothing|co4.png,Shoes & Bags,/collections/shoes-bags|co2.png,Home & Living,/collections/home-living' | split: '|' %}
+      
+      {% for card_info in card_data %}
+        {% assign card_parts = card_info | split: ',' %}
+        {% assign image_name = card_parts[0] %}
+        {% assign category_name = card_parts[1] %}
+        {% assign category_url = card_parts[2] %}
+        
+        <a href="{{ category_url }}" class="collection-grid__card-link">
+          <div class="collection-grid__card">
+            <div class="collection-grid__image-container">
+              <img 
+                src="{{ image_name | asset_url }}" 
+                alt="{{ category_name }}"
+                class="collection-grid__image"
+                loading="lazy"
+              >
+              <div class="collection-grid__overlay">
+                <button class="collection-grid__button" type="button">{{ category_name }}</button>
+              </div>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .collection-grid {
+    width: 100%;
+    padding: clamp(20px, 3vw, 48px) clamp(16px, 4vw, 32px);
+  }
+
+  .collection-grid__container {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(20px, 3vw, 32px);
+  }
+
+  .collection-grid__title {
+    margin: 0 0 clamp(20px, 3vw, 36px) 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: clamp(22px, 3.6vw, 34px);
+    font-weight: 700;
+    color: #000000;
+    line-height: 1.15;
+    letter-spacing: -0.25px;
+  }
+
+  .collection-grid__layout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: clamp(12px, 3vw, 24px);
+    width: 100%;
+  }
+
+  .collection-grid__card-link {
+    text-decoration: none;
+    display: flex;
+    flex: 1 1 calc(50% - clamp(12px, 3vw, 24px));
+    max-width: calc(50% - clamp(12px, 3vw, 24px));
+    justify-content: center;
+  }
+
+  .collection-grid__card {
+    position: relative;
+    overflow: hidden;
+    border-radius: clamp(12px, 1.5vw, 18px);
+    width: 100%;
+    aspect-ratio: 3 / 4.5;
+    min-height: clamp(220px, 40vw, 320px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background: #0f0f0f;
+  }
+
+  .collection-grid__card-link:hover .collection-grid__card,
+  .collection-grid__card-link:focus .collection-grid__card {
+    transform: translateY(-6px) scale(1.01);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Gradient overlay */
+  .collection-grid__card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.1) 8%,
+      rgba(0, 0, 0, 0.35) 55%,
+      rgba(0, 0, 0, 0.7) 100%
+    );
+    z-index: 1;
+    transition: opacity 0.3s ease;
+  }
+
+  .collection-grid__card-link:hover .collection-grid__card::before,
+  .collection-grid__card-link:focus .collection-grid__card::before {
+    opacity: 0.85;
+  }
+
+  .collection-grid__image-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  .collection-grid__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .collection-grid__card-link:hover .collection-grid__image,
+  .collection-grid__card-link:focus .collection-grid__image {
+    transform: scale(1.1);
+  }
+
+  .collection-grid__overlay {
+    position: absolute;
+    bottom: clamp(16px, 3vw, 28px);
+    left: clamp(16px, 3vw, 28px);
+    right: clamp(16px, 3vw, 28px);
+    z-index: 2;
+    transition: transform 0.3s ease;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Tablet and desktop */
+  @media screen and (min-width: 768px) {
+    .collection-grid__layout {
+      gap: clamp(16px, 2.5vw, 28px);
+    }
+
+    .collection-grid__card-link {
+      flex: 1 1 calc(50% - clamp(16px, 2.5vw, 28px));
+      max-width: calc(50% - clamp(16px, 2.5vw, 28px));
+    }
+
+    .collection-grid__card {
+      aspect-ratio: 4 / 6;
+      min-height: clamp(240px, 32vw, 360px);
+    }
+  }
+
+  /* Small mobile: keep two-up */
+  @media screen and (max-width: 600px) {
+    .collection-grid__card-link {
+      flex: 1 1 calc(50% - clamp(10px, 4vw, 18px));
+      max-width: calc(50% - clamp(10px, 4vw, 18px));
+    }
+
+    .collection-grid__card {
+      aspect-ratio: 1 / 1.25;
+      min-height: clamp(200px, 50vw, 280px);
+    }
+  }
+
+  @media screen and (max-width: 420px) {
+    .collection-grid__card-link {
+      flex: 1 1 100%;
+      max-width: 100%;
+    }
+
+    .collection-grid__card {
+      aspect-ratio: 3 / 4.5;
+      min-height: clamp(220px, 65vw, 320px);
+    }
+  }
+
+  .collection-grid__card-link:hover .collection-grid__overlay,
+  .collection-grid__card-link:focus .collection-grid__overlay {
+    transform: translateY(-4px);
+  }
+
+  .collection-grid__button {
+    width: auto;
+    padding: clamp(10px, 2vw, 16px) clamp(18px, 3vw, 28px);
+    min-height: clamp(40px, 4.5vw, 48px);
+
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
+
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: clamp(12px, 1.6vw, 14px);
+    font-weight: 600;
+    text-align: center;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    padding-inline: clamp(22px, 4vw, 32px);
+  }
+
+  .collection-grid__button:hover {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .collection-grid__button:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Focus styles for accessibility */
+  .collection-grid__card-link:focus {
+    outline: 3px solid rgba(26, 26, 26, 0.5);
+    outline-offset: 4px;
+    border-radius: clamp(12px, 2vw, 16px);
+  }
+
+  .collection-grid__card-link:focus-visible {
+    outline: 3px solid rgba(26, 26, 26, 0.5);
+    outline-offset: 4px;
+  }
+
+  /* Responsive Layout Adjustments */
+  @media screen and (min-width: 1280px) {
+    .collection-grid__layout {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .collection-grid__card {
+      max-height: 280px;
+    }
+  }
+
+  @media screen and (max-width: 1279px) and (min-width: 1024px) {
+    .collection-grid__layout {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .collection-grid__card {
+      max-height: 300px;
+    }
+  }
+
+  @media screen and (max-width: 1023px) and (min-width: 768px) {
+    .collection-grid {
+      padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 28px);
+    }
+
+    .collection-grid__layout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .collection-grid__card {
+      max-height: 280px;
+    }
+
+    .collection-grid__title {
+      font-size: clamp(20px, 3.2vw, 28px);
+      margin-bottom: clamp(18px, 2.4vw, 30px);
+    }
+  }
+
+  @media screen and (max-width: 767px) and (min-width: 600px) {
+    .collection-grid {
+      padding: 20px clamp(14px, 4vw, 18px);
+    }
+
+    .collection-grid__layout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .collection-grid__card {
+      max-height: 240px;
+      border-radius: 12px;
+    }
+
+    .collection-grid__title {
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .collection-grid__overlay {
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+    }
+
+    .collection-grid__button {
+      font-size: 11px;
+      padding: 10px 16px;
+      min-height: 38px;
+    }
+  }
+
+  @media screen and (max-width: 599px) {
+    .collection-grid {
+      padding: 18px 14px;
+    }
+
+    .collection-grid__layout {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .collection-grid__card {
+      max-height: 260px;
+      border-radius: 14px;
+    }
+
+    .collection-grid__title {
+      font-size: 20px;
+      margin-bottom: 18px;
+    }
+
+    .collection-grid__overlay {
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+    }
+
+    .collection-grid__button {
+      font-size: 11px;
+      padding: 11px 18px;
+      min-height: 40px;
+    }
+  }
+
+  @media screen and (max-width: 399px) {
+    .collection-grid {
+      padding: 16px 12px;
+    }
+
+    .collection-grid__card {
+      max-height: 220px;
+      border-radius: 12px;
+    }
+
+    .collection-grid__title {
+      font-size: 18px;
+      margin-bottom: 16px;
+    }
+
+    .collection-grid__overlay {
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+    }
+
+    .collection-grid__button {
+      font-size: 10px;
+      padding: 10px 16px;
+      min-height: 36px;
+    }
+  }
+
+  /* Reduced motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    .collection-grid__card,
+    .collection-grid__image,
+    .collection-grid__overlay,
+    .collection-grid__button {
+      transition: none;
+    }
+
+    .collection-grid__card-link:hover .collection-grid__image,
+    .collection-grid__card-link:focus .collection-grid__image {
+      transform: none;
+    }
+
+    .collection-grid__card-link:hover .collection-grid__card,
+    .collection-grid__card-link:focus .collection-grid__card {
+      transform: none;
+    }
+  }
+
+  /* Dark mode support */
+  @media (prefers-color-scheme: dark) {
+    .collection-grid__card {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .collection-grid__card-link:hover .collection-grid__card,
+    .collection-grid__card-link:focus .collection-grid__card {
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Collection Grid",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Grid"
+    }
+  ]
+}
+{% endschema %}

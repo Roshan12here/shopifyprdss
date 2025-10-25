@@ -1,0 +1,96 @@
+{% comment %}
+  Judge.me Review Widget App Block
+  This is the modern way to integrate Judge.me with Shopify 2025
+{% endcomment %}
+
+<div class="judgeme-review-widget-block" {{ block.shopify_attributes }}>
+  {% case block.settings.widget_type %}
+    {% when 'preview_badge' %}
+      <div class='jdgm-widget jdgm-preview-badge' 
+           data-id='{{ product.id }}'
+           data-template='{{ template | default: request.page_type }}'
+           data-auto-install='true'>
+        {{ product.metafields.judgeme.badge }}
+      </div>
+      
+    {% when 'review_widget' %}
+      <div id='judgeme_product_reviews' 
+           class='jdgm-widget jdgm-review-widget' 
+           data-id='{{ product.id }}'
+           data-product-title='{{ product.title | escape }}'
+           data-auto-install='true'>
+        {{ product.metafields.judgeme.widget }}
+      </div>
+      
+    {% when 'write_review_button' %}
+      <div class="judgeme-write-review-wrapper">
+        <button class='jdgm-write-review-button jdgm-write-review-tab' 
+                type='button'
+                role='button' 
+                aria-label='Write a Review' 
+                data-product-id='{{ product.id }}'
+                data-product-title='{{ product.title | escape }}'
+                style='cursor: pointer; background: {{ block.settings.button_color }}; color: {{ block.settings.button_text_color }}; border: none; padding: 12px 24px; border-radius: 4px; font-size: 14px;'>
+          {{ block.settings.button_text }}
+        </button>
+      </div>
+      
+    {% when 'all_reviews_rating' %}
+      <div class='jdgm-widget jdgm-all-reviews-rating' 
+           data-id='{{ product.id }}'
+           data-template='{{ template | default: request.page_type }}'
+           data-auto-install='true'>
+        {{ product.metafields.judgeme.all_reviews_rating }}
+      </div>
+  {% endcase %}
+</div>
+
+{% schema %}
+{
+  "name": "Judge.me Reviews",
+  "settings": [
+    {
+      "type": "select",
+      "id": "widget_type",
+      "label": "Widget Type",
+      "options": [
+        {
+          "value": "preview_badge",
+          "label": "Star Rating Badge"
+        },
+        {
+          "value": "review_widget", 
+          "label": "Full Reviews Widget"
+        },
+        {
+          "value": "write_review_button",
+          "label": "Write Review Button"
+        },
+        {
+          "value": "all_reviews_rating",
+          "label": "All Reviews Rating"
+        }
+      ],
+      "default": "preview_badge"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button Text",
+      "default": "Write a Review"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button Background Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button Text Color", 
+      "default": "#ffffff"
+    }
+  ]
+}
+{% endschema %}

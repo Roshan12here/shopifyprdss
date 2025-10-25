@@ -1,0 +1,269 @@
+{{ 'product-reviews.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-reviews.js' | asset_url }}" defer></script>
+
+<section class="product-reviews-section page-width">
+  <div class="product-reviews-container">
+    <h2 class="reviews-title">Reviews</h2>
+    
+    <!-- Debug Info (remove after testing) -->
+    <div class="judgeme-debug-info">
+      {% render 'judgeme_debug', product: product %}
+    </div>
+    
+    <!-- Judge.me Installation Check -->
+    {% render 'judgeme_installation_check' %}
+    
+    <!-- Judge.me Preview Badge (Summary) -->
+    <div class="reviews-summary">
+      <div class="reviews-summary-left">
+        <div class="overall-rating">
+          <span class="rating-number">{{ product.metafields.judgeme.rating | default: '5.0' }}</span>
+          <span class="rating-label">Overall Rating</span>
+        </div>
+        <div class="star-rating">
+          <!-- Judge.me Badge Widget -->
+          {% render 'judgeme_widgets', type: 'preview_badge', product: product, template: template %}
+        </div>
+      </div>
+      
+      <div class="reviews-summary-right">
+        <div class="rating-distribution">
+          <div class="rating-bar" data-rating="5">
+            <span class="star-label">5 ★</span>
+            <div class="bar-container">
+              <div class="bar-fill" style="width: {{ product.metafields.judgeme.rating_5_percentage | default: 100 }}%"></div>
+            </div>
+            <span class="bar-count">{{ product.metafields.judgeme.rating_5_count | default: 2 }}</span>
+          </div>
+          <div class="rating-bar" data-rating="4">
+            <span class="star-label">4 ★</span>
+            <div class="bar-container">
+              <div class="bar-fill" style="width: {{ product.metafields.judgeme.rating_4_percentage | default: 0 }}%"></div>
+            </div>
+            <span class="bar-count">{{ product.metafields.judgeme.rating_4_count | default: 0 }}</span>
+          </div>
+          <div class="rating-bar" data-rating="3">
+            <span class="star-label">3 ★</span>
+            <div class="bar-container">
+              <div class="bar-fill" style="width: {{ product.metafields.judgeme.rating_3_percentage | default: 0 }}%"></div>
+            </div>
+            <span class="bar-count">{{ product.metafields.judgeme.rating_3_count | default: 0 }}</span>
+          </div>
+          <div class="rating-bar" data-rating="2">
+            <span class="star-label">2 ★</span>
+            <div class="bar-container">
+              <div class="bar-fill" style="width: {{ product.metafields.judgeme.rating_2_percentage | default: 0 }}%"></div>
+            </div>
+            <span class="bar-count">{{ product.metafields.judgeme.rating_2_count | default: 0 }}</span>
+          </div>
+          <div class="rating-bar" data-rating="1">
+            <span class="star-label">1 ★</span>
+            <div class="bar-container">
+              <div class="bar-fill" style="width: {{ product.metafields.judgeme.rating_1_percentage | default: 0 }}%"></div>
+            </div>
+            <span class="bar-count">{{ product.metafields.judgeme.rating_1_count | default: 0 }}</span>
+          </div>
+        </div>
+        
+        <div class="size-fit-info">
+          <div class="fit-label">Runs slightly large</div>
+          <div class="fit-bars">
+            <span class="fit-text">Run small</span>
+            <div class="fit-indicator">
+              <div class="fit-bar"></div>
+              <div class="fit-bar"></div>
+              <div class="fit-bar active"></div>
+              <div class="fit-bar active"></div>
+              <div class="fit-bar"></div>
+            </div>
+            <span class="fit-text">Run large</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Filter and Sort Controls -->
+    <div class="reviews-controls">
+      <div class="filter-dropdown">
+        <button class="filter-btn" aria-label="Filter reviews">
+          <span>Filter</span>
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M3 7H17M6 12H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="filter-menu" style="display: none;">
+          <label><input type="checkbox" value="5"> 5 Stars</label>
+          <label><input type="checkbox" value="4"> 4 Stars</label>
+          <label><input type="checkbox" value="3"> 3 Stars</label>
+          <label><input type="checkbox" value="2"> 2 Stars</label>
+          <label><input type="checkbox" value="1"> 1 Star</label>
+          <label><input type="checkbox" value="verified"> Verified Only</label>
+          <label><input type="checkbox" value="photos"> With Photos</label>
+        </div>
+      </div>
+      
+      <div class="sort-dropdown">
+        <label for="sort-reviews">Sort by:</label>
+        <select id="sort-reviews" class="sort-select">
+          <option value="helpful">Highest to Lowest Rating</option>
+          <option value="recent">Most Recent</option>
+          <option value="oldest">Oldest</option>
+          <option value="rating-high">Highest Rating</option>
+          <option value="rating-low">Lowest Rating</option>
+        </select>
+      </div>
+    </div>
+    
+    <!-- Judge.me Review Widget (Full Reviews) -->
+    <div class="reviews-list">
+      {% render 'judgeme_widgets', type: 'review_widget', product: product, template: template %}
+      
+      <!-- Fallback/Demo Reviews (shown if Judge.me not installed) -->
+      <div class="demo-reviews" style="display: none;">
+        <div class="review-item">
+          <div class="review-header">
+            <div class="reviewer-info">
+              <div class="reviewer-avatar">E</div>
+              <div class="reviewer-details">
+                <h4 class="reviewer-name">ElizabethRBklyn</h4>
+                <div class="review-meta">
+                  <span class="verified-badge">✓ Verified</span>
+                  <div class="review-rating">
+                    <span>★★★★★</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span class="review-date">14 days ago</span>
+          </div>
+          
+          <div class="review-content">
+            <h5 class="review-title">Warm and very attractive on</h5>
+            <p class="review-text">Got this to keep my husband warm on those chilly late fall days. He loves it as it not only is pretty warm but he looks good in it and he knows it.</p>
+          </div>
+          
+          <div class="review-footer">
+            <div class="review-details">
+              <span class="detail-item"><strong>Height:</strong> 5'10" - 6'1"</span>
+              <span class="detail-item"><strong>Weight (lbs):</strong> 151 - 160 lb</span>
+              <span class="detail-item"><strong>Body Type:</strong> Slim</span>
+            </div>
+            <div class="review-details">
+              <span class="detail-item"><strong>Size Purchased:</strong> L</span>
+              <span class="detail-item"><strong>Usual Size:</strong> L</span>
+            </div>
+          </div>
+          
+          <div class="review-actions">
+            <button class="helpful-btn" data-review-id="1">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 3V11M4 7L8 3L12 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Ask to edit</span>
+            </button>
+            <button class="comment-btn">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 14L4 10H2V2H14V10H10L8 14Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="share-btn">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <circle cx="4" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="12" cy="4" r="2" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M6 7L10 5M6 9L10 11" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+            <button class="code-btn">
+              <span>&lt;/&gt;</span>
+            </button>
+          </div>
+        </div>
+        
+        <div class="review-item">
+          <div class="review-header">
+            <div class="reviewer-info">
+              <div class="reviewer-avatar">A</div>
+              <div class="reviewer-details">
+                <h4 class="reviewer-name">Anonymous</h4>
+                <div class="review-meta">
+                  <span class="verified-badge">✓ Verified</span>
+                  <div class="review-rating">
+                    <span>★★★★★</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span class="review-date">30 days ago</span>
+          </div>
+          
+          <div class="review-content">
+            <h5 class="review-title">Perfect fit and great quality</h5>
+            <p class="review-text">This is exactly what I was looking for. The material feels premium and the fit is perfect. Would definitely recommend!</p>
+          </div>
+          
+          <div class="review-actions">
+            <button class="helpful-btn" data-review-id="2">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 3V11M4 7L8 3L12 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Helpful</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Write Review Button -->
+    <div class="write-review-section">
+      {% render 'judgeme_widgets', type: 'write_review_button', product: product %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product Reviews",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Judge.me Integration"
+    },
+    {
+      "type": "paragraph",
+      "content": "Make sure Judge.me app is installed and configured for reviews to display properly."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_demo_reviews",
+      "label": "Show demo reviews if Judge.me not installed",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Reviews"
+    }
+  ]
+}
+{% endschema %}

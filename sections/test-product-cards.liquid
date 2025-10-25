@@ -1,0 +1,182 @@
+{% comment %}
+  Test section to verify product card customizations are working
+  This creates mock products to test overlays and images
+{% endcomment %}
+
+<div class="test-product-cards section">
+  <div class="page-width">
+    <h2 class="h1">Test Product Cards</h2>
+    
+    <div class="grid grid--2-col-tablet grid--3-col-desktop">
+      {% for i in (1..3) %}
+        {% liquid
+          # Create mock product object
+          assign mock_id = i
+          assign mock_title = 'Test Product ' | append: i
+          assign mock_price = 2999 | plus: i | times: 100
+          assign mock_url = '/products/test-product-' | append: i
+          
+          # Use unique bs image for each product (1, 2, 3)
+          assign bs_image = 'bs' | append: i | append: '.png'
+        %}
+        
+        <div class="grid__item">
+          <div class="product-card-wrapper" style="position: relative;">
+            
+            <!-- Heart Favorite Icon -->
+            <div class="product-card__favorite" style="
+              position: absolute;
+              top: 2.83px;
+              right: 2px;
+              width: 20px;
+              height: 18.35px;
+              z-index: 10;
+              cursor: pointer;
+            ">
+              <svg width="20" height="18.35" viewBox="0 0 24 22" fill="none" xmlns="http://www.w3.org/2000/svg" style="border: 2px solid #fff; border-radius: 50%; background: rgba(255,255,255,0.9); padding: 2px;">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <!-- Sale Tag (show on products 2, 5) -->
+            {% assign show_sale = mock_id | modulo: 3 %}
+            {% if show_sale == 2 %}
+              <div class="product-card__sale-tag" style="
+                position: absolute;
+                top: 16px;
+                left: 8px;
+                width: 59px;
+                height: 24px;
+                background: #ff4444;
+                color: white;
+                border-radius: 4px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 12px;
+                font-weight: bold;
+                z-index: 10;
+                padding: 4px 6px;
+                gap: 10px;
+              ">
+                SALE
+              </div>
+            {% endif %}
+
+            <!-- Product Image -->
+            <div class="product-media" style="aspect-ratio: 0.8;">
+              <img 
+                src="{{ bs_image | asset_url }}" 
+                alt="{{ mock_title }}"
+                class="product-media__image"
+                width="400"
+                height="500"
+                loading="lazy"
+              />
+            </div>
+
+            <!-- Product Info -->
+            <div class="product-card__info" style="padding: 1rem;">
+              <h3 class="product-card__title">
+                <a href="{{ mock_url }}">{{ mock_title }}</a>
+              </h3>
+              <div class="price">
+                <span class="price__current">${{ mock_price | divided_by: 100.0 | round: 2 }}</span>
+              </div>
+            </div>
+
+            <!-- Sold Out Overlay (show on products 3, 6) -->
+            {% assign show_sold_out = mock_id | modulo: 4 %}
+            {% if show_sold_out == 2 %}
+              <div class="product-card__sold-out" style="
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 320px;
+                height: 58px;
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                border-radius: 7px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 16px;
+                font-weight: bold;
+                z-index: 10;
+                transform: translate(-50%, -50%);
+              ">
+                SOLD OUT
+              </div>
+            {% endif %}
+
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+    
+    <!-- Debug Info -->
+    <div style="margin-top: 2rem; padding: 1rem; background: #f0f0f0; border-radius: 8px;">
+      <h3>Debug Information:</h3>
+      <p><strong>Section ID:</strong> {{ section.id }}</p>
+      <p><strong>Section Settings:</strong> {{ section.settings | json }}</p>
+      <p><strong>Available Images:</strong></p>
+      <ul>
+        <li>bs1.png: {{ 'bs1.png' | asset_url }}</li>
+        <li>bs2.png: {{ 'bs2.png' | asset_url }}</li>
+        <li>bs3.png: {{ 'bs3.png' | asset_url }}</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .test-product-cards {
+    padding: 2rem 0;
+  }
+  
+  .product-card-wrapper {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+  }
+  
+  .product-card-wrapper:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  
+  .product-media__image {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+  
+  .product-card__title a {
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  .product-card__title a:hover {
+    color: #007acc;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Test Product Cards",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Test Product Cards"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Test Product Cards"
+    }
+  ]
+}
+{% endschema %}

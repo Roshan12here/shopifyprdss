@@ -1,0 +1,883 @@
+/* Product Reviews Section Styles */
+.product-reviews-section {
+  padding: 48px 0;
+  background: #fff;
+}
+
+.product-reviews-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.reviews-title {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 32px;
+  color: #000;
+  text-align: center;
+}
+
+/* Reviews Summary Section */
+.reviews-summary {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 48px;
+  padding: 32px;
+  background: #f8f8f8;
+  border-radius: 8px;
+  margin-bottom: 32px;
+}
+
+.reviews-summary-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.overall-rating {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
+}
+
+.rating-number {
+  font-size: 48px;
+  font-weight: 700;
+  color: #000;
+  line-height: 1;
+}
+
+.rating-label {
+  font-size: 14px;
+  color: #666;
+  margin-top: 8px;
+}
+
+.star-rating {
+  display: flex;
+  gap: 4px;
+  font-size: 24px;
+  color: #000;
+}
+
+.star-rating .jdgm-star,
+.star-rating .jdgm-star svg,
+.star-rating .jdgm-star svg path {
+  color: #000 !important;
+  fill: #000 !important;
+}
+
+.star-rating .jdgm-widget {
+  font-size: 24px;
+}
+
+/* Rating Distribution */
+.rating-distribution {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.rating-bar {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  gap: 12px;
+}
+
+.star-label {
+  font-size: 14px;
+  color: #333;
+  text-align: right;
+}
+
+.bar-container {
+  position: relative;
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: #000;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.bar-count {
+  font-size: 12px;
+  color: #666;
+}
+
+/* Size Fit Info */
+.size-fit-info {
+  padding-top: 24px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.fit-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #000;
+  margin-bottom: 12px;
+}
+
+.fit-bars {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fit-text {
+  font-size: 12px;
+  color: #666;
+}
+
+.fit-indicator {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  justify-content: center;
+}
+
+.fit-bar {
+  width: 40px;
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
+}
+
+.fit-bar.active {
+  background: #000;
+}
+
+/* Reviews Controls */
+.reviews-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid #e0e0e0;
+  margin-bottom: 32px;
+}
+
+.filter-dropdown {
+  position: relative;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  background: #f5f5f5;
+  border-color: #000;
+}
+
+.filter-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 200px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 100;
+}
+
+.filter-menu label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.filter-menu label:hover {
+  background: #f5f5f5;
+  border-radius: 4px;
+}
+
+.filter-menu input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+
+.sort-dropdown {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sort-dropdown label {
+  font-size: 14px;
+  color: #666;
+}
+
+.sort-select {
+  padding: 8px 32px 8px 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 2L6 7L11 2' stroke='%23666' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+/* Reviews List */
+.reviews-list {
+  margin-bottom: 32px;
+}
+
+/* Demo Reviews Styling */
+.review-item {
+  padding: 24px 0;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.review-item:last-child {
+  border-bottom: none;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.reviewer-info {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.reviewer-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.reviewer-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.reviewer-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #000;
+  margin: 0;
+}
+
+.review-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background: #f0f0f0;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #666;
+}
+
+.review-rating {
+  color: #000;
+  font-size: 14px;
+}
+
+.review-rating span {
+  color: #000;
+}
+
+.review-date {
+  font-size: 12px;
+  color: #999;
+}
+
+.review-content {
+  margin-bottom: 16px;
+  display: block;
+  width: 100%;
+  clear: both;
+}
+
+.review-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #000;
+  margin: 0 0 8px 0;
+  display: block;
+  width: 100%;
+  clear: both;
+}
+
+/* Prevent any first-letter styling issues on title */
+.review-title::first-letter {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  float: none !important;
+  color: inherit !important;
+  line-height: inherit !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Judge.me review title fixes */
+.jdgm-rev__title,
+.jdgm-rev-widg__title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: #000 !important;
+  margin: 0 0 8px 0 !important;
+  display: block !important;
+  width: 100% !important;
+  clear: both !important;
+}
+
+.jdgm-rev__title::first-letter,
+.jdgm-rev-widg__title::first-letter {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  float: none !important;
+  color: inherit !important;
+  line-height: inherit !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.review-text {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #333;
+  margin: 0;
+  display: block;
+  width: 100%;
+  clear: both;
+}
+
+/* Prevent any first-letter styling issues */
+.review-text::first-letter {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  float: none !important;
+  color: inherit !important;
+  line-height: inherit !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Judge.me review body text fixes */
+.jdgm-rev__body,
+.jdgm-rev__body p,
+.jdgm-rev-widg__body,
+.jdgm-rev-widg__body p {
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  color: #333 !important;
+  margin: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  clear: both !important;
+}
+
+.jdgm-rev__body::first-letter,
+.jdgm-rev__body p::first-letter,
+.jdgm-rev-widg__body::first-letter,
+.jdgm-rev-widg__body p::first-letter {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  float: none !important;
+  color: inherit !important;
+  line-height: inherit !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.review-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.review-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.detail-item {
+  font-size: 13px;
+  color: #666;
+}
+
+.detail-item strong {
+  color: #333;
+}
+
+.review-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.helpful-btn,
+.comment-btn,
+.share-btn,
+.code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 13px;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.helpful-btn:hover,
+.comment-btn:hover,
+.share-btn:hover,
+.code-btn:hover {
+  background: #f5f5f5;
+  border-color: #999;
+  color: #333;
+}
+
+/* Write Review Button */
+.write-review-section {
+  text-align: center;
+  padding: 32px 0;
+}
+
+.write-review-btn {
+  padding: 12px 32px;
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.write-review-btn:hover {
+  background: #333;
+  transform: translateY(-1px);
+}
+
+/* Judge.me Widget Overrides - Black Color Scheme */
+.jdgm-widget {
+  font-family: inherit !important;
+}
+
+.jdgm-rev-widg__reviews {
+  border: none !important;
+}
+
+.jdgm-rev__header {
+  border-bottom: 1px solid #e0e0e0 !important;
+  padding-bottom: 16px !important;
+  margin-bottom: 16px !important;
+}
+
+.jdgm-rev__rating {
+  color: #000 !important;
+}
+
+.jdgm-rev__buyer-badge {
+  background: #f0f0f0 !important;
+  color: #666 !important;
+  border-radius: 12px !important;
+  padding: 2px 8px !important;
+}
+
+/* Judge.me Star Rating Overrides - Force Black Stars */
+.jdgm-star,
+.jdgm-star.jdgm--on,
+.jdgm-star.jdgm--full,
+.jdgm-star.jdgm--half,
+.jdgm-star.jdgm--empty {
+  color: #000 !important;
+  fill: #000 !important;
+}
+
+.jdgm-star svg,
+.jdgm-star svg path {
+  fill: #000 !important;
+  color: #000 !important;
+}
+
+/* Judge.me Button and Link Overrides */
+.jdgm-write-rev-link,
+.jdgm-write-review-button,
+.jdgm-paginate__left,
+.jdgm-paginate__right,
+.jdgm-sort-dropdown,
+.jdgm-histogram__bar-btn {
+  background: #000 !important;
+  background-color: #000 !important;
+  border-color: #000 !important;
+  color: #fff !important;
+}
+
+.jdgm-write-rev-link:hover,
+.jdgm-write-review-button:hover,
+.jdgm-paginate__left:hover,
+.jdgm-paginate__right:hover {
+  background: #333 !important;
+  background-color: #333 !important;
+  border-color: #333 !important;
+}
+
+/* Judge.me Progress Bars and Histograms */
+.jdgm-histogram__bar,
+.jdgm-histogram__bar-base {
+  background: #000 !important;
+  background-color: #000 !important;
+}
+
+.jdgm-histogram__bar-base {
+  background: #e0e0e0 !important;
+}
+
+/* Judge.me Rating Summary */
+.jdgm-rev-widg__summary-stars,
+.jdgm-rev-widg__summary-stars .jdgm-star {
+  color: #000 !important;
+  fill: #000 !important;
+}
+
+/* Judge.me Individual Review Stars */
+.jdgm-rev__stars,
+.jdgm-rev__stars .jdgm-star {
+  color: #000 !important;
+  fill: #000 !important;
+}
+
+/* Judge.me Preview Badge Stars */
+.jdgm-prev-badge__stars,
+.jdgm-prev-badge__stars .jdgm-star {
+  color: #000 !important;
+  fill: #000 !important;
+}
+
+/* Judge.me All Reviews Rating Stars */
+.jdgm-all-reviews-rating .jdgm-star {
+  color: #000 !important;
+  fill: #000 !important;
+}
+
+/* Judge.me Featured Carousel */
+.jdgm-carousel-wrapper .jdgm-star {
+  color: #000 !important;
+  fill: #000 !important;
+}
+
+/* Judge.me Form Elements */
+.jdgm-form__submit-btn,
+.jdgm-form__submit-button {
+  background: #000 !important;
+  background-color: #000 !important;
+  border-color: #000 !important;
+  color: #fff !important;
+}
+
+.jdgm-form__submit-btn:hover,
+.jdgm-form__submit-button:hover {
+  background: #333 !important;
+  background-color: #333 !important;
+}
+
+/* Judge.me Verified Badge */
+.jdgm-verified-badge {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+/* Judge.me Links */
+.jdgm-rev-widg__write-rev-link,
+.jdgm-rev__reply-link,
+.jdgm-rev__helpful-link {
+  color: #000 !important;
+}
+
+/* ===================================
+   CRITICAL: Fix for Review Text Display Issues
+   ================================== */
+
+/* Ensure all review text elements display properly without any first-letter styling */
+.jdgm-rev,
+.jdgm-rev *,
+.jdgm-rev-widg,
+.jdgm-rev-widg *,
+.review-item,
+.review-item * {
+  float: none !important;
+}
+
+/* Remove any potential drop cap or decorative first-letter styling */
+.jdgm-rev *::first-letter,
+.jdgm-rev-widg *::first-letter,
+.review-item *::first-letter,
+.jdgm-rev__body *::first-letter,
+.jdgm-rev-widg__body *::first-letter {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  float: none !important;
+  color: inherit !important;
+  line-height: inherit !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline !important;
+}
+
+/* Ensure review content flows properly */
+.jdgm-rev__content,
+.jdgm-rev-widg__content {
+  display: block !important;
+  width: 100% !important;
+  clear: both !important;
+  overflow: visible !important;
+}
+
+/* Fix for Judge.me review item container */
+.jdgm-rev,
+.jdgm-rev-widg {
+  display: block !important;
+  width: 100% !important;
+  clear: both !important;
+  overflow: visible !important;
+}
+
+.jdgm-rev-widg__write-rev-link:hover,
+.jdgm-rev__reply-link:hover,
+.jdgm-rev__helpful-link:hover {
+  color: #333 !important;
+}
+
+/* Judge.me Tabs and Navigation */
+.jdgm-tabbed-widget__tab.jdgm--active,
+.jdgm-tabbed-widget__tab:hover {
+  background: #000 !important;
+  color: #fff !important;
+  border-color: #000 !important;
+}
+
+/* Judge.me Checkboxes and Form Controls */
+.jdgm-form__checkbox:checked,
+.jdgm-form__radio:checked {
+  background: #000 !important;
+  border-color: #000 !important;
+}
+
+/* Judge.me Loading and Progress Indicators */
+.jdgm-spinner,
+.jdgm-loading-wrapper {
+  border-color: #000 !important;
+}
+
+/* Judge.me Tooltips and Popovers */
+.jdgm-tooltip,
+.jdgm-popover {
+  border-color: #000 !important;
+}
+
+/* ===================================
+   ULTRA-AGGRESSIVE FIX: Review Text Display
+   Prevents ANY first-letter styling issues
+   ================================== */
+
+/* Target ALL Judge.me text elements */
+#judgeme_product_reviews *,
+.jdgm-widget *,
+.jdgm-rev *,
+.jdgm-rev-widg *,
+[class*="jdgm"] * {
+  float: none !important;
+}
+
+/* Disable ALL first-letter pseudo-elements across all Judge.me elements */
+#judgeme_product_reviews *::first-letter,
+#judgeme_product_reviews *::before,
+#judgeme_product_reviews *::after,
+.jdgm-widget *::first-letter,
+.jdgm-widget *::before,
+.jdgm-widget *::after,
+.jdgm-rev *::first-letter,
+.jdgm-rev *::before,
+.jdgm-rev *::after,
+.jdgm-rev-widg *::first-letter,
+.jdgm-rev-widg *::before,
+.jdgm-rev-widg *::after,
+[class*="jdgm"] *::first-letter,
+[class*="jdgm"] *::before,
+[class*="jdgm"] *::after {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  float: none !important;
+  color: inherit !important;
+  line-height: inherit !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline !important;
+  text-transform: none !important;
+  position: static !important;
+  left: auto !important;
+  top: auto !important;
+}
+
+/* Specific targeting for review body text */
+.jdgm-rev__body,
+.jdgm-rev__body *,
+.jdgm-rev-widg__body,
+.jdgm-rev-widg__body *,
+.jdgm-rev__texts,
+.jdgm-rev__texts * {
+  font-size: 14px !important;
+  line-height: 1.6 !important;
+  color: #333 !important;
+  display: inline !important;
+  float: none !important;
+  position: static !important;
+}
+
+/* Ensure text containers are block-level */
+.jdgm-rev__body,
+.jdgm-rev-widg__body,
+.jdgm-rev__texts {
+  display: block !important;
+  width: 100% !important;
+}
+
+/* Override any Judge.me drop cap styling */
+.jdgm-rev__body > *:first-child::first-letter,
+.jdgm-rev-widg__body > *:first-child::first-letter {
+  font-size: 14px !important;
+  font-weight: normal !important;
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.6 !important;
+}
+
+/* Target specific Judge.me review text classes */
+.jdgm-rev__text,
+.jdgm-rev__title,
+.jdgm-rev-widg__text,
+.jdgm-rev-widg__title {
+  display: block !important;
+  width: 100% !important;
+  clear: both !important;
+  float: none !important;
+}
+
+/* Ensure all paragraph elements in reviews display properly */
+#judgeme_product_reviews p,
+.jdgm-widget p,
+.jdgm-rev p,
+.jdgm-rev-widg p {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 0 8px 0 !important;
+  padding: 0 !important;
+  float: none !important;
+  clear: both !important;
+}
+
+/* Remove any text-indent that might cause offset */
+#judgeme_product_reviews *,
+.jdgm-widget *,
+.jdgm-rev *,
+.jdgm-rev-widg * {
+  text-indent: 0 !important;
+}
+
+.jdgm-tooltip::after,
+.jdgm-popover::after {
+  border-color: #000 transparent !important;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .reviews-summary {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  
+  .reviews-controls {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  
+  .filter-dropdown,
+  .sort-dropdown {
+    width: 100%;
+  }
+  
+  .filter-btn,
+  .sort-select {
+    width: 100%;
+  }
+  
+  .review-header {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .review-actions {
+    flex-wrap: wrap;
+  }
+  
+  .fit-indicator {
+    max-width: 200px;
+  }
+  
+  .fit-bar {
+    width: 30px;
+  }
+}

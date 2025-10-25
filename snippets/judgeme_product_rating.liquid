@@ -1,0 +1,17 @@
+{% comment %}
+  Judge.me Product Rating Snippet
+  Shows star rating for a product
+  
+  Usage:
+  {% render 'judgeme_product_rating', product: product %}
+{% endcomment %}
+
+{% if product %}
+  <div class="jdgm-widget jdgm-preview-badge" 
+       data-id="{{ product.id }}" 
+       data-template="{{ template }}"
+       data-auto-install="false"
+       style="display: inline-block;">
+    {{ product.metafields.judgeme.badge }}
+  </div>
+{% endif %}

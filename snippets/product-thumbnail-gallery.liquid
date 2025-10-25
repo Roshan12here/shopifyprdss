@@ -1,0 +1,109 @@
+{%- doc -%}
+  Renders a product thumbnail gallery with main image display, matching Figma design.
+  
+  @param {object} product - The product object containing media
+  @param {string} [block_id] - Unique block identifier
+{%- enddoc -%}
+
+{%- liquid
+  assign selected_product = product | default: closest.product
+  assign selected_variant = selected_product.selected_or_first_available_variant
+  assign selected_media = selected_variant.featured_media | default: selected_product.featured_media
+  
+  # Filter out variant-specific images if needed
+  assign product_images = selected_product.media | where: 'media_type', 'image'
+  
+  # Use actual product images instead of placeholders
+  assign use_bs_images = false
+  assign bs_images = 'bs1.png,bs2.png,bs3.png,bs1.png,bs2.png' | split: ','
+-%}
+
+<div class="product-thumbnail-gallery" data-product-id="{{ selected_product.id }}">
+  <!-- Main Image Display -->
+  <div class="product-thumbnail-gallery__main-image">
+    <div class="product-main-image-container">
+      {% if use_bs_images %}
+        <img 
+          id="mainProductImage-{{ block_id }}"
+          src="{{ bs_images[0] | asset_url }}" 
+          alt="{{ selected_product.title }}"
+          class="product-main-image"
+          loading="eager"
+          fetchpriority="high"
+          data-main-image
+        />
+      {% else %}
+        {% if selected_media %}
+          {% assign main_image_id = "mainProductImage-" | append: block_id %}
+          <img
+            id="{{ main_image_id }}"
+            src="{{ selected_media | image_url: width: 1200 }}"
+            srcset="{{ selected_media | image_url: width: 240 }} 240w,
+                    {{ selected_media | image_url: width: 352 }} 352w,
+                    {{ selected_media | image_url: width: 832 }} 832w,
+                    {{ selected_media | image_url: width: 1200 }} 1200w,
+                    {{ selected_media | image_url: width: 1600 }} 1600w"
+            sizes="(min-width: 750px) 50vw, 100vw"
+            alt="{{ selected_media.alt | default: selected_product.title }}"
+            class="product-main-image"
+            loading="eager"
+            fetchpriority="high"
+            data-main-image
+          />
+        {% else %}
+          <div class="product-main-image placeholder">
+            <span>{{ 'general.no_image' | t }}</span>
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Thumbnail Selector -->
+  {% if use_bs_images and bs_images.size > 1 %}
+    <div class="product-thumbnail-gallery__thumbnails">
+      {% for bs_image in bs_images %}
+        {% if forloop.index <= 4 %}
+          <button 
+            type="button"
+            class="product-thumbnail{% if forloop.first %} product-thumbnail--active{% endif %}"
+            data-thumbnail-index="{{ forloop.index0 }}"
+            data-image-src="{{ bs_image | asset_url }}"
+            aria-label="View image {{ forloop.index }} of {{ selected_product.title }}"
+          >
+            <img 
+              src="{{ bs_image | asset_url }}" 
+              alt="{{ selected_product.title }} - Image {{ forloop.index }}"
+              class="product-thumbnail__image"
+              loading="lazy"
+            />
+          </button>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% elsif product_images.size > 1 %}
+    <div class="product-thumbnail-gallery__thumbnails">
+      {% for media in product_images limit: 4 %}
+        <button 
+          type="button"
+          class="product-thumbnail{% if media.id == selected_media.id %} product-thumbnail--active{% endif %}"
+          data-thumbnail-index="{{ forloop.index0 }}"
+          data-media-id="{{ media.id }}"
+          data-image-src="{{ media | image_url: width: 1600 }}"
+          aria-label="View image {{ forloop.index }} of {{ selected_product.title }}"
+        >
+          <img
+            src="{{ media | image_url: width: 280 }}"
+            srcset="{{ media | image_url: width: 280 }} 1x, {{ media | image_url: width: 560 }} 2x"
+            alt="{{ media.alt | default: selected_product.title }}"
+            class="product-thumbnail__image"
+            loading="lazy"
+          />
+        </button>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<script src="{{ 'product-thumbnail-gallery.js' | asset_url }}" defer></script>
+

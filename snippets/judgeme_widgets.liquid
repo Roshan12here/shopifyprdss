@@ -1,0 +1,127 @@
+{% comment %}
+  Judge.me Widgets - Updated for 2025
+  This snippet contains various Judge.me widget implementations using the latest approach
+  
+  Usage:
+  {% render 'judgeme_widgets', type: 'preview_badge', product: product %}
+  {% render 'judgeme_widgets', type: 'review_widget', product: product %}
+  {% render 'judgeme_widgets', type: 'all_reviews_rating', product: product %}
+{% endcomment %}
+
+{% case type %}
+  {% when 'preview_badge' %}
+    <!-- Judge.me Preview Badge (Star Rating Summary) -->
+    <div class='jdgm-widget jdgm-preview-badge' 
+         data-id='{{ product.id }}'
+         data-template='{{ template | default: request.page_type }}'
+         data-auto-install='true'>
+      {{ product.metafields.judgeme.badge }}
+    </div>
+
+  {% when 'review_widget' %}
+    <!-- Judge.me Review Widget (Full Reviews List) -->
+    <div id='judgeme_product_reviews' 
+         class='jdgm-widget jdgm-review-widget' 
+         data-id='{{ product.id }}'
+         data-product-title='{{ product.title | escape }}'
+         data-auto-install='true'
+         data-from-snippet='true'>
+      {{ product.metafields.judgeme.widget }}
+    </div>
+
+  {% when 'all_reviews_rating' %}
+    <!-- Judge.me All Reviews Rating -->
+    <div class='jdgm-widget jdgm-all-reviews-rating' 
+         data-id='{{ product.id }}'
+         data-template='{{ template | default: request.page_type }}'
+         data-auto-install='true'>
+      {{ product.metafields.judgeme.all_reviews_rating }}
+    </div>
+
+  {% when 'write_review_button' %}
+    <!-- Judge.me Write Review Button (2025 Enhanced) -->
+    <div class="jdgm-write-review-wrapper">
+      <button class='jdgm-write-review-button jdgm-write-rev-link' 
+              type='button'
+              role='button' 
+              aria-label='Write a Review' 
+              data-product-id='{{ product.id }}'
+              data-product-title='{{ product.title | escape }}'
+              data-product-handle='{{ product.handle }}'
+              onclick="jdgmWriteReview({{ product.id }})"
+              style='cursor: pointer; background: #000; color: #fff; border: none; padding: 12px 24px; border-radius: 4px; font-size: 14px; font-weight: 500; transition: all 0.3s ease;'>
+        Write a Review
+      </button>
+    </div>
+    
+    <!-- Enhanced Write Review Script -->
+    <script>
+      function jdgmWriteReview(productId) {
+        // Method 1: Try Judge.me's modern API
+        if (window.jdgm && window.jdgm.openReviewForm) {
+          window.jdgm.openReviewForm(productId);
+          return;
+        }
+        
+        // Method 2: Try Judge.me's widget API
+        if (window.jdgm && window.jdgm.reviewWidget) {
+          window.jdgm.reviewWidget.openForm(productId);
+          return;
+        }
+        
+        // Method 3: Trigger Judge.me's click event
+        const jdgmLink = document.querySelector('.jdgm-write-rev-link, .jdgm-rev-widg__write-rev-link');
+        if (jdgmLink && jdgmLink !== event.target) {
+          jdgmLink.click();
+          return;
+        }
+        
+        // Method 4: Direct URL approach
+        const shopDomain = "{{ shop.permanent_domain }}";
+        const productHandle = "{{ product.handle }}";
+        const reviewUrl = `https://judge.me/reviews/new?shop_domain=${shopDomain}&product_handle=${productHandle}&product_id=${productId}`;
+        
+        // Try popup first, fallback to new tab
+        try {
+          const popup = window.open(reviewUrl, 'judgeme_review', 'width=600,height=700,scrollbars=yes,resizable=yes');
+          if (!popup || popup.closed || typeof popup.closed == 'undefined') {
+            window.open(reviewUrl, '_blank');
+          }
+        } catch (e) {
+          window.open(reviewUrl, '_blank');
+        }
+      }
+      
+      // Auto-retry when Judge.me loads
+      document.addEventListener('DOMContentLoaded', function() {
+        let retryCount = 0;
+        const maxRetries = 10;
+        
+        function checkJudgeme() {
+          if (window.jdgm || retryCount >= maxRetries) {
+            return;
+          }
+          retryCount++;
+          setTimeout(checkJudgeme, 500);
+        }
+        
+        checkJudgeme();
+      });
+    </script>
+
+  {% when 'featured_carousel' %}
+    <!-- Judge.me Featured Reviews Carousel -->
+    <div class='jdgm-widget jdgm-featured-carousel' 
+         data-per-page='3'
+         data-auto-install='true'>
+      {{ shop.metafields.judgeme.featured_carousel }}
+    </div>
+
+  {% when 'verified_reviews_badge' %}
+    <!-- Judge.me Verified Reviews Badge -->
+    <div class='jdgm-widget jdgm-verified-reviews-badge' 
+         data-auto-install='true'>
+      {{ shop.metafields.judgeme.verified_reviews_badge }}
+    </div>
+
+{% endcase %}

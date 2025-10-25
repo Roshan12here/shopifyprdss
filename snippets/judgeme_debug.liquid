@@ -1,0 +1,186 @@
+{% comment %}
+  Judge.me Debug Information - Enhanced for 2025
+  Use this to verify Judge.me installation
+  
+  Usage: {% render 'judgeme_debug' %}
+{% endcomment %}
+
+<div style="background: #f0f0f0; padding: 15px; margin: 10px 0; border-radius: 5px; font-family: monospace; font-size: 12px; border-left: 4px solid #007acc;">
+  <h4 style="margin-top: 0;">🔍 Judge.me Debug Info:</h4>
+  
+  <div style="background: #fff; padding: 10px; margin: 10px 0; border-radius: 3px;">
+    <h5 style="margin-top: 0;">Shop Information:</h5>
+    <p><strong>Shop Domain:</strong> {{ shop.permanent_domain }}</p>
+    <p><strong>Shop ID:</strong> {{ shop.id }}</p>
+    <p><strong>Current Template:</strong> {{ template | default: request.page_type }}</p>
+    <p><strong>Request Page Type:</strong> {{ request.page_type }}</p>
+  </div>
+  
+  <div style="background: #fff; padding: 10px; margin: 10px 0; border-radius: 3px;">
+    <h5 style="margin-top: 0;">Judge.me Metafields:</h5>
+    <p><strong>Shop Domain Metafield:</strong> {{ shop.metafields.judgeme.shop_domain | default: '❌ Not Set' }}</p>
+    <p><strong>Judge.me Connected:</strong> {% if shop.metafields.judgeme.shop_domain %}✅ Yes{% else %}❌ No - App needs configuration{% endif %}</p>
+    <p><strong>All Shop Metafields:</strong> {{ shop.metafields.judgeme | json | default: 'None found' }}</p>
+  </div>
+  
+  {% if product %}
+    <div style="background: #fff; padding: 10px; margin: 10px 0; border-radius: 3px;">
+      <h5 style="margin-top: 0;">Product Information:</h5>
+      <p><strong>Product ID:</strong> {{ product.id }}</p>
+      <p><strong>Product Handle:</strong> {{ product.handle }}</p>
+      <p><strong>Product Title:</strong> {{ product.title }}</p>
+      <p><strong>Product URL:</strong> {{ product.url }}</p>
+    </div>
+    
+    <div style="background: #fff; padding: 10px; margin: 10px 0; border-radius: 3px;">
+      <h5 style="margin-top: 0;">Judge.me Product Data:</h5>
+      <p><strong>Badge Metafield:</strong> {% if product.metafields.judgeme.badge %}✅ Available{% else %}❌ Not Available{% endif %}</p>
+      <p><strong>Widget Metafield:</strong> {% if product.metafields.judgeme.widget %}✅ Available{% else %}❌ Not Available{% endif %}</p>
+      <p><strong>Rating Metafield:</strong> {{ product.metafields.judgeme.rating | default: 'Not Available' }}</p>
+      <p><strong>All Product Metafields:</strong> {{ product.metafields.judgeme | json | default: 'None found' }}</p>
+    </div>
+  {% endif %}
+  
+  <div style="background: #fffbf0; padding: 10px; margin: 10px 0; border-radius: 3px; border: 1px solid #ffd700;">
+    <h5 style="margin-top: 0;">🚀 Next Steps:</h5>
+    {% if shop.metafields.judgeme.shop_domain %}
+      <p>✅ Judge.me is connected! If reviews aren't showing:</p>
+      <ol style="margin: 5px 0; padding-left: 20px;">
+        <li>Check if you have any reviews in Judge.me dashboard</li>
+        <li>Try adding a test review</li>
+        <li>Verify widgets are enabled in Judge.me settings</li>
+      </ol>
+    {% else %}
+      <p>❌ Judge.me needs configuration:</p>
+      <ol style="margin: 5px 0; padding-left: 20px;">
+        <li>Go to Shopify Admin → Apps → Judge.me</li>
+        <li>Complete the setup wizard</li>
+        <li>Enable "Auto-install widgets"</li>
+        <li>Click "Install Widgets" or "Refresh Installation"</li>
+      </ol>
+    {% endif %}
+  </div>
+  
+  <p style="font-style: italic; color: #666; margin-bottom: 0;">🗑️ Remove this debug info before going live!</p>
+</div>
+
+<!-- Judge.me Widget Detection & Manual Trigger Script -->
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    console.log('🔍 Judge.me Debug: Checking for widgets...');
+    
+    // Check if Judge.me script is loaded
+    function checkJudgemeLoaded() {
+      if (typeof window.jdgm !== 'undefined') {
+        console.log('✅ Judge.me script loaded successfully');
+        console.log('🔍 Judge.me object:', window.jdgm);
+        
+        // Setup manual review button handlers
+        setupReviewButtons();
+        
+        return true;
+      } else {
+        console.log('❌ Judge.me script not loaded yet...');
+        return false;
+      }
+    }
+    
+    // Setup review button click handlers
+    function setupReviewButtons() {
+      const reviewButtons = document.querySelectorAll('.jdgm-write-review-button');
+      console.log(`🔍 Found ${reviewButtons.length} review buttons`);
+      
+      reviewButtons.forEach((button, index) => {
+        console.log(`Setting up button ${index + 1}:`, button);
+        
+        button.addEventListener('click', function(e) {
+          e.preventDefault();
+          console.log('🚀 Review button clicked!');
+          
+          const productId = this.getAttribute('data-product-id');
+          const productTitle = this.getAttribute('data-product-title');
+          
+          console.log('Product ID:', productId);
+          console.log('Product Title:', productTitle);
+          
+          // Try multiple Judge.me methods
+          if (window.jdgm) {
+            console.log('🔄 Attempting to open Judge.me review form...');
+            
+            // Method 1: Direct form opening
+            if (window.jdgm.openReviewForm) {
+              console.log('✅ Using jdgm.openReviewForm');
+              window.jdgm.openReviewForm(productId);
+              return;
+            }
+            
+            // Method 2: Trigger click on hidden Judge.me elements
+            const hiddenLink = document.querySelector('.jdgm-write-review-tab');
+            if (hiddenLink) {
+              console.log('✅ Clicking hidden Judge.me link');
+              hiddenLink.click();
+              return;
+            }
+            
+            // Method 3: Manual form creation
+            console.log('🔄 Creating manual review form...');
+            createManualReviewForm(productId, productTitle);
+            
+          } else {
+            console.log('❌ Judge.me not available, showing fallback');
+            alert('Review system is loading. Please try again in a moment.');
+          }
+        });
+      });
+    }
+    
+    // Create manual review form as fallback
+    function createManualReviewForm(productId, productTitle) {
+      const formHtml = `
+        <div id="manual-review-form" style="
+          position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+          background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+          z-index: 10000; max-width: 500px; width: 90%;
+        ">
+          <h3>Write a Review for ${productTitle}</h3>
+          <p>Judge.me is loading. You can:</p>
+          <ul>
+            <li>Wait a moment and try again</li>
+            <li>Refresh the page and try again</li>
+            <li>Contact us directly with your feedback</li>
+          </ul>
+          <button onclick="document.getElementById('manual-review-form').remove()" 
+                  style="background: #108474; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer;">
+            Close
+          </button>
+        </div>
+      `;
+      document.body.insertAdjacentHTML('beforeend', formHtml);
+    }
+    
+    // Check for Judge.me widgets on page
+    const widgets = document.querySelectorAll('.jdgm-widget');
+    console.log(`🔍 Found ${widgets.length} Judge.me widgets on page`);
+    
+    widgets.forEach((widget, index) => {
+      console.log(`Widget ${index + 1}:`, widget.className, widget.dataset);
+    });
+    
+    // Try to load Judge.me immediately
+    if (!checkJudgemeLoaded()) {
+      // Wait for Judge.me to load
+      let attempts = 0;
+      const maxAttempts = 50; // 5 seconds
+      
+      const checkInterval = setInterval(() => {
+        attempts++;
+        if (checkJudgemeLoaded() || attempts >= maxAttempts) {
+          clearInterval(checkInterval);
+          if (attempts >= maxAttempts) {
+            console.log('❌ Judge.me failed to load after 5 seconds');
+          }
+        }
+      }, 100);
+    }
+  });
+</script>

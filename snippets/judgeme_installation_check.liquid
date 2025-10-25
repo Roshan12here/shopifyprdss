@@ -1,0 +1,69 @@
+{% comment %}
+  Judge.me Installation Check
+  This script helps verify and trigger Judge.me installation
+{% endcomment %}
+
+<script>
+(function() {
+  'use strict';
+  
+  // Judge.me Installation Check and Auto-trigger
+  function checkJudgemeInstallation() {
+    console.log('🔍 Checking Judge.me installation...');
+    
+    // Wait for Judge.me script to load
+    let checkCount = 0;
+    const maxChecks = 50; // 5 seconds max
+    
+    const checkInterval = setInterval(function() {
+      checkCount++;
+      
+      if (typeof window.jdgm !== 'undefined') {
+        console.log('✅ Judge.me script loaded successfully');
+        clearInterval(checkInterval);
+        
+        // Trigger widget installation
+        if (window.jdgm.customizationsData) {
+          console.log('🚀 Triggering Judge.me widget installation...');
+          window.jdgm.customizationsData.forEach(function(customization) {
+            if (customization.widget_type && customization.element) {
+              console.log('Installing widget:', customization.widget_type);
+            }
+          });
+        }
+        
+        // Force widget refresh
+        if (window.jdgm.refreshWidgets) {
+          setTimeout(function() {
+            console.log('🔄 Refreshing Judge.me widgets...');
+            window.jdgm.refreshWidgets();
+          }, 1000);
+        }
+        
+      } else if (checkCount >= maxChecks) {
+        console.log('❌ Judge.me script failed to load after 5 seconds');
+        clearInterval(checkInterval);
+        
+        // Show helpful message
+        const debugElement = document.querySelector('.judgeme-debug-info');
+        if (debugElement) {
+          debugElement.innerHTML += '<div style="background: #ffebee; padding: 10px; margin: 10px 0; border-radius: 3px; color: #c62828;"><strong>⚠️ Judge.me Script Loading Issue:</strong><br>The Judge.me script is not loading. Please check your app installation.</div>';
+        }
+      }
+    }, 100);
+  }
+  
+  // Run check when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', checkJudgemeInstallation);
+  } else {
+    checkJudgemeInstallation();
+  }
+  
+  // Also run check when page is fully loaded
+  window.addEventListener('load', function() {
+    setTimeout(checkJudgemeInstallation, 500);
+  });
+  
+})();
+</script>

@@ -1,0 +1,39 @@
+{% comment %}
+  Judge.me Core Integration - Updated for 2025
+  This snippet loads the essential Judge.me scripts and styles using the latest method
+{% endcomment %}
+
+<!-- Judge.me Universal Integration (Latest 2025 Method) -->
+<script>
+  window.jdgmSettings = window.jdgmSettings || {};
+  window.jdgmSettings.shop_domain = "{{ shop.permanent_domain }}";
+  window.jdgmSettings.shop_id = {{ shop.id }};
+  window.jdgmSettings.platform = "shopify";
+  
+  !function(e){var t=document.createElement("script");t.type="text/javascript",t.async=!0,t.src="https://cdn.judge.me/shopify_v2.js";var n=document.getElementsByTagName("script")[0];n.parentNode.insertBefore(t,n)}();
+</script>
+
+<!-- Judge.me CSS (Universal) -->
+<link rel="stylesheet" type="text/css" media="nope!" onload="this.media='all'; this.onload=null;" href="https://cdn.judge.me/widget_styles_base.css">
+<noscript><link rel="stylesheet" type="text/css" media="all" href="https://cdn.judge.me/widget_styles_base.css"></noscript>
+
+<!-- Judge.me Enhanced Configuration -->
+<script type="text/javascript">
+  window.jdgmSettings = window.jdgmSettings || {};
+  Object.assign(window.jdgmSettings, {
+    "language": "{{ request.locale.iso_code }}",
+    "currency": "{{ cart.currency.iso_code }}",
+    "primary_clr": "#000000",
+    "widget_version": "3",
+    "loader": "new",
+    "autopublish": true,
+    "review_dates": true,
+    "enable_custom_form": false
+  });
+</script>
+
+<!-- Judge.me Shop-specific CSS (if available) -->
+{% if shop.metafields.judgeme.shop_domain %}
+  <link rel="stylesheet" type="text/css" media="nope!" onload="this.media='all'; this.onload=null;" href="//cdn.judge.me/{{ shop.id }}/widget_styles.css">
+  <noscript><link rel="stylesheet" type="text/css" media="all" href="//cdn.judge.me/{{ shop.id }}/widget_styles.css"></noscript>
+{% endif %}

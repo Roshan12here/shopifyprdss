@@ -1,0 +1,153 @@
+{{ 'feedback.css' | asset_url | stylesheet_tag }}
+
+<div class="feedback-section">
+  <h2 class="feedback-title">{{ section.settings.title }}</h2>
+  
+  <div class="feedback-container">
+    <div class="feedback-slider" id="feedbackSlider">
+      {% assign reviews = section.settings.reviews | split: '||' %}
+      {% for review in reviews %}
+        {% assign review_parts = review | split: '|' %}
+        {% if review_parts.size >= 3 %}
+          <div class="feedback-card">
+            <div class="quote-icon">"</div>
+            <div class="customer-info">
+              <h3 class="customer-name">{{ review_parts[0] }}</h3>
+              <p class="customer-title">{{ review_parts[1] }}</p>
+            </div>
+            <p class="review-text">{{ review_parts[2] }}</p>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    
+    <div class="navigation-arrows">
+      <button class="arrow-btn prev-btn" onclick="navigateReviews('prev')" aria-label="Previous review">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="arrow-btn next-btn" onclick="navigateReviews('next')" aria-label="Next review">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentReviewIndex = 0;
+const reviewCards = document.querySelectorAll('.feedback-card');
+const totalReviews = reviewCards.length;
+let reviewsPerPage = 3;
+
+function updateReviewsPerPage() {
+  if (window.innerWidth <= 768) {
+    reviewsPerPage = 1;
+  } else {
+    reviewsPerPage = 3;
+  }
+}
+
+function showReviews(startIndex) {
+  reviewCards.forEach(card => {
+    card.classList.remove('active');
+    setTimeout(() => {
+      card.style.display = 'none';
+    }, 300);
+  });
+
+  setTimeout(() => {
+    for (let i = 0; i < reviewsPerPage && (startIndex + i) < totalReviews; i++) {
+      if (reviewCards[startIndex + i]) {
+        const card = reviewCards[startIndex + i];
+        card.style.display = 'block';
+        setTimeout(() => {
+          card.classList.add('active');
+        }, i * 150);
+      }
+    }
+  }, 300);
+}
+
+function navigateReviews(direction) {
+  const prevIndex = currentReviewIndex;
+  
+  if (direction === 'next') {
+    currentReviewIndex += reviewsPerPage;
+    if (currentReviewIndex >= totalReviews) {
+      currentReviewIndex = 0;
+    }
+  } else {
+    currentReviewIndex -= reviewsPerPage;
+    if (currentReviewIndex < 0) {
+      currentReviewIndex = totalReviews - (totalReviews % reviewsPerPage || reviewsPerPage);
+      if (currentReviewIndex === totalReviews) {
+        currentReviewIndex = totalReviews - reviewsPerPage;
+      }
+    }
+  }
+  
+  if (prevIndex !== currentReviewIndex) {
+    showReviews(currentReviewIndex);
+  }
+}
+
+function initializeSlider() {
+  updateReviewsPerPage();
+  showReviews(0);
+}
+
+// Initialize and set up resize listener
+document.addEventListener('DOMContentLoaded', function() {
+  initializeSlider();
+  window.addEventListener('resize', initializeSlider);
+});
+</script>
+
+{% schema %}
+{
+  "name": "Feedback",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "Feedback"
+    },
+    {
+      "type": "textarea",
+      "id": "reviews",
+      "label": "Customer Reviews",
+      "info": "Format: Name|Title|Review||Name|Title|Review (separate reviews with ||)",
+      "default": "Emily Wilson|Verified Customer|The customer experience was exceptional from start to finish. The website is user-friendly, the checkout process was smooth, and the clothes I ordered fit perfectly. I'm beyond satisfied!||Sarah Thompson|Fashion Enthusiast|I absolutely love the quality and style of the clothing I purchased from this website. customer service was outstanding, and I received my order quickly. Highly recommended!||Olivia Martinez|Style Blogger|I had a great experience shopping on this website. The clothes I bought are fashionable and comfortable. Highly satisfied!||Jessica Chen|Regular Customer|Amazing quality fabrics and perfect fit. The delivery was super fast and packaging was beautiful. Will definitely shop again!||Maria Rodriguez|Fashion Lover|Excellent customer service and beautiful designs. The clothes exceeded my expectations in both quality and style.||Amanda Taylor|Satisfied Buyer|Love the unique designs and attention to detail. The sizing guide was accurate and everything fits perfectly!"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Feedback"
+    }
+  ]
+}
+{% endschema %}

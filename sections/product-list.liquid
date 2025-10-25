@@ -1,0 +1,577 @@
+{% liquid
+  assign max_items = section.settings.max_products
+  assign source_products = blank
+
+  if section.settings.collection != blank and shop.products_count != 0
+    assign source_products = section.settings.collection.products
+    assign max_items = source_products.size | at_most: section.settings.max_products
+  else
+    assign source_products = collections.all.products
+  endif
+
+  assign excluded_ids_raw = section.settings.excluded_product_ids | default: ''
+  assign excluded_ids = excluded_ids_raw | split: ','
+%}
+
+<section class="best-sellers-section" aria-labelledby="best-sellers-heading-{{ section.id }}">
+  <div class="best-sellers-section__inner">
+    <header class="best-sellers-section__header">
+      <h2 id="best-sellers-heading-{{ section.id }}" class="best-sellers-section__title">
+        {{ section.settings.heading | default: 'Best Sellers' }}
+      </h2>
+      {% if section.settings.subheading != blank %}
+        <p class="best-sellers-section__subtitle">{{ section.settings.subheading }}</p>
+      {% endif %}
+    </header>
+
+    {% assign cards_rendered = 0 %}
+    <div class="best-sellers-grid" role="list">
+      {% for product in source_products %}
+        {% if cards_rendered >= max_items %}
+          {% break %}
+        {% endif %}
+
+        {% assign skip_product = false %}
+        {% if excluded_ids.size > 0 %}
+          {% for excluded_id in excluded_ids %}
+            {% assign clean_id = excluded_id | strip %}
+            {% assign product_id_string = product.id | append: '' %}
+            {% if clean_id != blank and product_id_string == clean_id %}
+              {% assign skip_product = true %}
+              {% break %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+
+        {% unless product.featured_media %}
+          {% assign skip_product = true %}
+        {% endunless %}
+
+        {% if section.settings.skip_placeholder_images and skip_product == false %}
+          {% assign featured_src = product.featured_media.preview_image.src | default: '' %}
+          {% assign placeholder_keywords = 'placeholder,sample,test' | split: ',' %}
+          {% for placeholder_keyword in placeholder_keywords %}
+            {% if featured_src contains placeholder_keyword %}
+              {% assign skip_product = true %}
+              {% break %}
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+
+        {% unless skip_product %}
+          {% liquid
+            assign product_colors = ''
+            for option in product.options_with_values
+              if option.name == 'Color' or option.name == 'Colour'
+                for value in option.values
+                  assign product_colors = product_colors | append: value | handleize | append: ' '
+                endfor
+              endif
+            endfor
+
+            assign compare_price = product.compare_at_price_max
+            assign current_price = product.price
+            assign has_compare = false
+            assign discount_percent = 0
+            if compare_price > current_price and compare_price > 0
+              assign has_compare = true
+              assign discount_percent = compare_price | minus: current_price | times: 100 | divided_by: compare_price
+            endif
+
+            assign subtitle = ''
+            if product.metafields.custom != blank and product.metafields.custom.subtitle != blank
+              assign subtitle = product.metafields.custom.subtitle.value | default: product.metafields.custom.subtitle
+            elsif product.metafields.custom != blank and product.metafields.custom.short_description != blank
+              assign subtitle = product.metafields.custom.short_description.value | default: product.metafields.custom.short_description
+            elsif product.vendor != blank
+              assign subtitle = product.vendor
+            elsif product.type != blank
+              assign subtitle = product.type
+            endif
+
+            assign status_label = ''
+            assign show_status_overlay = false
+            if product.available
+              if product.has_only_default_variant == false and product.variants.size > 1
+                assign status_label = 'Choose options'
+                assign show_status_overlay = section.settings.enable_status_overlay
+              endif
+            else
+              assign status_label = 'Sold out'
+              assign show_status_overlay = section.settings.enable_status_overlay
+            endif
+          %}
+
+          <article class="best-sellers-card" data-product-id="{{ product.id }}" data-product-colors="{{ product_colors | strip }}" role="listitem">
+            <div class="best-sellers-card__media">
+              <a href="{{ product.url }}" class="best-sellers-card__link" aria-label="{{ product.title | escape }}">
+                {{ product.featured_media | image_url: width: 960 | image_tag:
+                  loading: 'lazy',
+                  class: 'best-sellers-card__image',
+                  alt: product.featured_media.alt | default: product.title | escape
+                }}
+                {% if has_compare %}
+                  <span class="best-sellers-card__badge best-sellers-card__badge--sale">{{ discount_percent | round }}% off</span>
+                {% elsif section.settings.show_new_badge %}
+                  <span class="best-sellers-card__badge">{{ section.settings.new_badge_text | default: 'New' }}</span>
+                {% endif %}
+                {% if show_status_overlay %}
+                  <span class="best-sellers-card__status{% unless product.available %} is-disabled{% endunless %}">{{ status_label }}</span>
+                {% endif %}
+              </a>
+              {% if section.settings.show_wishlist %}
+                <button class="best-sellers-card__wishlist" type="button" aria-label="Add {{ product.title | escape }} to wishlist" data-product-id="{{ product.id }}">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M20.84 4.61C20.329 4.099 19.722 3.694 19.055 3.417C18.388 3.141 17.673 2.998 16.95 2.998C16.228 2.998 15.512 3.141 14.845 3.417C14.177 3.694 13.571 4.099 13.06 4.61L12 5.67L10.94 4.61C9.908 3.578 8.509 2.999 7.05 2.999C5.591 2.999 4.192 3.578 3.16 4.61C2.128 5.642 1.549 7.041 1.549 8.5C1.549 9.959 2.128 11.358 3.16 12.39L4.22 13.45L12 21.23L19.78 13.45L20.84 12.39C21.351 11.879 21.756 11.273 22.033 10.605C22.309 9.938 22.452 9.222 22.452 8.5C22.452 7.778 22.309 7.062 22.033 6.395C21.756 5.727 21.351 5.121 20.84 4.61Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              {% endif %}
+            </div>
+            <div class="best-sellers-card__info">
+              <div class="best-sellers-card__text">
+                <h3 class="best-sellers-card__title">
+                  <a href="{{ product.url }}">{{ product.title }}</a>
+                </h3>
+                {% if subtitle != blank %}
+                  <p class="best-sellers-card__subtitle">{{ subtitle | strip_html }}</p>
+                {% endif %}
+              </div>
+              <div class="best-sellers-card__price">
+                {% if has_compare %}
+                  <span class="best-sellers-card__price-current">{{ current_price | money }}</span>
+                  <span class="best-sellers-card__price-compare">{{ compare_price | money }}</span>
+                {% else %}
+                  <span class="best-sellers-card__price-current">{{ current_price | money }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+
+          {% assign cards_rendered = cards_rendered | plus: 1 %}
+        {% endunless %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product list",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Best Sellers"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Product count",
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "skip_placeholder_images",
+      "label": "Skip placeholder images",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "excluded_product_ids",
+      "label": "Exclude product IDs",
+      "placeholder": "123456789,987654321"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_new_badge",
+      "label": "Show \"NEW\" badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "new_badge_text",
+      "label": "New badge text",
+      "default": "New"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_status_overlay",
+      "label": "Show status overlay",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product list"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .best-sellers-section {
+    padding: clamp(40px, 6vw, 72px) 0;
+    background: var(--color-background, #ffffff);
+  }
+
+  .best-sellers-section__inner {
+    width: min(100%, 1440px);
+    margin: 0 auto;
+    padding: 0 clamp(16px, 5vw, 52px);
+  }
+
+  .best-sellers-section__header {
+    text-align: center;
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+
+  .best-sellers-section__title {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .best-sellers-section__subtitle {
+    margin: 12px auto 0;
+    max-width: 640px;
+    color: rgba(17, 24, 39, 0.72);
+    font-size: clamp(15px, 2vw, 18px);
+    line-height: 1.6;
+  }
+
+  .best-sellers-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
+    gap: 20px !important;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  @media (min-width: 1024px) {
+    .best-sellers-grid {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 24px !important;
+    }
+  }
+
+  .best-sellers-card {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .best-sellers-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  .best-sellers-card__media {
+    position: relative;
+    aspect-ratio: 1 / 1.4;
+  }
+
+  .best-sellers-card__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .best-sellers-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .best-sellers-card__badge {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: #111111;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    z-index: 2;
+  }
+
+  .best-sellers-card__badge--sale {
+    background: #f43f5e;
+  }
+
+  .best-sellers-card__status {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(17, 24, 39, 0.92);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    z-index: 2;
+  }
+
+  .best-sellers-card__status.is-disabled {
+    background: rgba(17, 24, 39, 0.48);
+  }
+
+  .best-sellers-card__wishlist {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    z-index: 2;
+    box-shadow: 0 8px 20px rgba(17, 24, 39, 0.16);
+  }
+
+  .best-sellers-card__wishlist:hover {
+    transform: scale(1.05);
+  }
+
+  .best-sellers-card__info {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 12px 10px 14px;
+    gap: 8px;
+    min-height: 110px;
+  }
+
+  .best-sellers-card__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .best-sellers-card__title {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 42px;
+  }
+
+  .best-sellers-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .best-sellers-card__title a:hover {
+    text-decoration: underline;
+  }
+
+  .best-sellers-card__subtitle {
+    margin: 0;
+    color: rgba(17, 24, 39, 0.64);
+    font-size: 12px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 17px;
+  }
+
+  .best-sellers-card__price {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .best-sellers-card__price-current {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111111;
+  }
+
+  .best-sellers-card__price-compare {
+    font-size: 13px;
+    color: rgba(17, 24, 39, 0.48);
+    text-decoration: line-through;
+  }
+
+  @media (min-width: 1024px) {
+    .best-sellers-grid {
+      max-width: 1224px;
+      gap: 24px;
+    }
+
+    .best-sellers-card__media {
+      aspect-ratio: 1 / 1.4;
+    }
+
+    .best-sellers-card__info {
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
+      min-height: 110px;
+      padding: 12px 10px 14px;
+    }
+
+    .best-sellers-card__text {
+      flex: 1;
+      min-height: unset;
+      gap: 4px;
+    }
+
+    .best-sellers-card__title {
+      font-size: 15px;
+      min-height: 42px;
+    }
+
+    .best-sellers-card__subtitle {
+      font-size: 12px;
+      min-height: 17px;
+    }
+
+    .best-sellers-card__price {
+      margin-top: auto;
+      flex-direction: row;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .best-sellers-card__price-current {
+      font-size: 15px;
+    }
+
+    .best-sellers-card__price-compare {
+      font-size: 13px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .best-sellers-section {
+      padding: 32px 0 40px;
+    }
+
+    .best-sellers-section__inner {
+      padding: 0 16px;
+    }
+
+    .best-sellers-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 16px !important;
+    }
+
+    .best-sellers-card {
+      border-radius: 18px;
+    }
+
+    .best-sellers-card__badge,
+    .best-sellers-card__wishlist {
+      top: 14px;
+    }
+
+    .best-sellers-card__badge {
+      padding: 5px 12px;
+      font-size: 10px;
+    }
+
+    .best-sellers-card__wishlist {
+      right: 14px;
+      width: 40px;
+      height: 40px;
+    }
+
+    .best-sellers-card__info {
+      padding: 16px 14px 18px;
+      gap: 8px;
+    }
+
+    .best-sellers-card__title {
+      font-size: 16px;
+    }
+
+    .best-sellers-card__subtitle {
+      font-size: 13px;
+    }
+
+    .best-sellers-card__price-current {
+      font-size: 16px;
+    }
+
+    .best-sellers-card__price-compare {
+      font-size: 14px;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .best-sellers-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px !important;
+    }
+
+    .best-sellers-card__badge {
+      top: 10px;
+      left: 10px;
+    }
+
+    .best-sellers-card__wishlist {
+      top: 10px;
+      right: 10px;
+    }
+
+    .best-sellers-card__info {
+      padding: 14px 12px 16px;
+    }
+
+    .best-sellers-card__title {
+      font-size: 15px;
+    }
+
+    .best-sellers-card__subtitle {
+      font-size: 12px;
+    }
+  }
+</style>
